@@ -50,7 +50,7 @@ namespace Chhalawa.UI
                 $"{cam.clearFlags} bg={ColorUtility.ToHtmlStringRGB(cam.backgroundColor)}";
 
             if (_label != null)
-                _label.text = $"scene: {scene.name}\nrenderers: {renderers}\nfps: {_fps:0}\ncam: {camInfo}";
+                _label.text = $"BUILD {Application.version}\nscene: {scene.name}\nrenderers: {renderers}\nfps: {_fps:0}\ncam: {camInfo}";
         }
     }
 }

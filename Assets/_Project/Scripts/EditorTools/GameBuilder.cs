@@ -22,8 +22,11 @@ namespace Chhalawa.EditorTools
         const string UrpDir = "Assets/_Project/Settings/URP";
         const string BootstrapScene = "Assets/_Project/Scenes/Bootstrap/Bootstrap.unity";
 
+        public static string BuildStamp { get; private set; } = "0.0.0";
+
         public static void Prepare()
         {
+            StampVersion();
             EnsureUrp();
 
             // Scenes and prefabs
@@ -46,6 +49,24 @@ namespace Chhalawa.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[GameBuilder] project prepared for a player build.");
+        }
+
+        /// <summary>
+        /// Every build gets a new version code and a visible stamp. Without this Android treats two
+        /// builds as the same app and the phone keeps running the old one.
+        /// </summary>
+        static void StampVersion()
+        {
+            int previous = PlayerSettings.Android.bundleVersionCode;
+            int next = Mathf.Max(previous + 1, 1);
+
+            BuildStamp = $"0.1.{next}";
+            PlayerSettings.bundleVersion = BuildStamp;
+            PlayerSettings.Android.bundleVersionCode = next;
+            PlayerSettings.productName = "CHHALAWA";
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[GameBuilder] build stamp {BuildStamp} (versionCode {next})");
         }
 
         static void EnsureUrp()
@@ -536,6 +557,13 @@ namespace Chhalawa.EditorTools
             subr.anchorMin = new Vector2(0.1f, 0.66f); subr.anchorMax = new Vector2(0.9f, 0.73f);
             subr.offsetMin = Vector2.zero; subr.offsetMax = Vector2.zero;
 
+            if (Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>() == null)
+            {
+                var es = new GameObject("EventSystem");
+                es.AddComponent<UnityEngine.EventSystems.EventSystem>();
+                es.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+            }
+
             var menu = canvasGo.AddComponent<Chhalawa.UI.MenuController>();
 
             string[] labels = { "Naya khel", "Jari rakho", "Chapter chuno", "Band karo" };
@@ -573,6 +601,18 @@ namespace Chhalawa.EditorTools
             buttons[1].onClick.AddListener(menu.ContinueGame);
             buttons[2].onClick.AddListener(menu.OpenChapters);
             buttons[3].onClick.AddListener(menu.Quit);
+
+            var buildGo = new GameObject("BuildLabel");
+            buildGo.transform.SetParent(canvasGo.transform, false);
+            var buildText = buildGo.AddComponent<UnityEngine.UI.Text>();
+            buildText.font = font;
+            buildText.fontSize = 40;
+            buildText.color = new Color(1f, 0.85f, 0.2f);
+            buildText.alignment = TextAnchor.UpperCenter;
+            buildText.text = "BUILD " + BuildStamp;
+            var br2 = buildText.rectTransform;
+            br2.anchorMin = new Vector2(0.1f, 0.90f); br2.anchorMax = new Vector2(0.9f, 0.98f);
+            br2.offsetMin = Vector2.zero; br2.offsetMax = Vector2.zero;
 
             var noteGo = new GameObject("Note");
             noteGo.transform.SetParent(canvasGo.transform, false);
