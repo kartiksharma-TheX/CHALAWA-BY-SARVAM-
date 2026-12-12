@@ -171,3 +171,39 @@ three subtitle tracks, and `BuildValidation` will flag the missing audio until i
 6. `CHHALAWA → Apply Audio Import Settings`
 7. `CHHALAWA → Validate Project`
 8. Open `Scenes/Bootstrap/Bootstrap.unity`, press Play.
+
+---
+
+## Batch 2 — Chapters 3 to 5, evidence, save UI
+
+**Chapter 3**
+- `PolaroidCamera` + `ResidueMarker` — eight shots, 20 s development, 45 s of revealed 2021 residue.
+- `SandookLock` — one lock, three modes: digits, word, ordered placement. Records evidence on open.
+- `MemoryEcho` — plays a 2021 sequence and triggers the time shift behind the player.
+- `TantrikEncounter` — Baba Narsingh, two meetings, will not cross the gate.
+
+**Chapter 4 and 5**
+- `ChaseSequence` — authored chase with a hard six-second open-ground cap.
+- `ObriDoor` — the latch is broken, not opened; `ObriOpened` is what the ending reads.
+- `RestorationBench` — band isolation on a 41 s clip; the player's own filtering produces the line.
+
+**Endings and UI**
+- `EndingResolver` — Jal, Bandh, Naam, with Naam needing six of eight side investigations.
+- `EvidenceBoard`, `SaveSlotPanel` (three slots, autosave, export, import), `ChapterSelectPanel`.
+- `SceneBootstrapper` — creates Ch02 to Ch05 scenes with light, fog and systems, and adds them to Build Settings.
+
+**Art tooling**
+- `tools/art/gen_pbr.py` — procedural PBR sets (albedo, normal, ORM, height), deterministic.
+- `tools/art/budget.py` — the 7-9 GB source to 3.50 GB shipped model, with measured per-set sizes.
+
+### Menu order (final)
+
+1. `CHHALAWA → Generate Art Meshes`
+2. `CHHALAWA → Generate Materials`
+3. `CHHALAWA → Build Phase 2 Scaffolding`
+4. `CHHALAWA → Import Dialogue Script`
+5. `CHHALAWA → Build Chapter 1 Content`
+6. `CHHALAWA → Create Missing Chapter Scenes`
+7. `CHHALAWA → Apply Audio Import Settings`
+8. `CHHALAWA → Validate Project`
+9. `CHHALAWA → Validate Packaging`
