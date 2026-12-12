@@ -38,6 +38,7 @@ namespace Chhalawa.EditorTools
             ApplyTextures();
             PlaceMeshes();
             BuildReplayPanel();
+            BuildMenuScene();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -134,9 +135,13 @@ namespace Chhalawa.EditorTools
             if (canvas != null && canvas.GetComponent<Chhalawa.UI.PersistentObject>() == null)
                 canvas.AddComponent<Chhalawa.UI.PersistentObject>();
 
+            // The menu scene owns the entry point now, so BootFlow is removed if a previous build added it.
             var boot = GameObject.Find("GameBootstrap");
-            if (boot != null && boot.GetComponent<BootFlow>() == null)
-                boot.AddComponent<BootFlow>();
+            if (boot != null)
+            {
+                var flow = boot.GetComponent<BootFlow>();
+                if (flow != null) Object.DestroyImmediate(flow);
+            }
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -470,10 +475,123 @@ namespace Chhalawa.EditorTools
             Debug.Log("[GameBuilder] replay panel built and wired.");
         }
 
+        /// <summary>Main menu scene: New Game, Continue, Chapters, Quit. This is the app's first scene.</summary>
+        static void BuildMenuScene()
+        {
+            const string path = "Assets/_Project/Scenes/Menu/Menu.unity";
+            Directory.CreateDirectory("Assets/_Project/Scenes/Menu");
+            AssetDatabase.Refresh();
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var camGo = new GameObject("MenuCamera");
+            var cam = camGo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.07f, 0.08f, 0.10f);
+            camGo.transform.position = new Vector3(0f, 1.6f, -6f);
+
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.35f, 0.38f, 0.45f);
+
+            var bootGo = new GameObject("GameBootstrap");
+            bootGo.AddComponent<Chhalawa.Boot.GameBootstrap>();
+
+            var systems = new GameObject("Systems");
+            systems.AddComponent<Chhalawa.Audio.AudioDirector>();
+
+            var canvasGo = new GameObject("MenuCanvas");
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasGo.AddComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080f, 2340f);
+            canvasGo.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            var titleGo = new GameObject("Title");
+            titleGo.transform.SetParent(canvasGo.transform, false);
+            var title = titleGo.AddComponent<UnityEngine.UI.Text>();
+            title.font = font;
+            title.fontSize = 64;
+            title.color = new Color(0.86f, 0.16f, 0.16f);
+            title.alignment = TextAnchor.MiddleCenter;
+            title.text = "CHHALAWA";
+            var tr = title.rectTransform;
+            tr.anchorMin = new Vector2(0.1f, 0.72f); tr.anchorMax = new Vector2(0.9f, 0.88f);
+            tr.offsetMin = Vector2.zero; tr.offsetMax = Vector2.zero;
+
+            var subGo = new GameObject("Subtitle");
+            subGo.transform.SetParent(canvasGo.transform, false);
+            var sub = subGo.AddComponent<UnityEngine.UI.Text>();
+            sub.font = font;
+            sub.fontSize = 30;
+            sub.color = new Color(0.75f, 0.78f, 0.85f);
+            sub.alignment = TextAnchor.MiddleCenter;
+            sub.text = "Barf Ke Neeche";
+            var subr = sub.rectTransform;
+            subr.anchorMin = new Vector2(0.1f, 0.66f); subr.anchorMax = new Vector2(0.9f, 0.73f);
+            subr.offsetMin = Vector2.zero; subr.offsetMax = Vector2.zero;
+
+            var menu = canvasGo.AddComponent<Chhalawa.UI.MenuController>();
+
+            string[] labels = { "Naya khel", "Jari rakho", "Chapter chuno", "Band karo" };
+            var buttons = new UnityEngine.UI.Button[4];
+
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var btnGo = new GameObject("Button_" + i);
+                btnGo.transform.SetParent(canvasGo.transform, false);
+
+                var image = btnGo.AddComponent<UnityEngine.UI.Image>();
+                image.color = new Color(0.14f, 0.14f, 0.17f, 0.95f);
+
+                buttons[i] = btnGo.AddComponent<UnityEngine.UI.Button>();
+
+                var labelGo = new GameObject("Label");
+                labelGo.transform.SetParent(btnGo.transform, false);
+                var label = labelGo.AddComponent<UnityEngine.UI.Text>();
+                label.font = font;
+                label.fontSize = 32;
+                label.color = Color.white;
+                label.alignment = TextAnchor.MiddleCenter;
+                label.text = labels[i];
+                var lr = label.rectTransform;
+                lr.anchorMin = Vector2.zero; lr.anchorMax = Vector2.one;
+                lr.offsetMin = Vector2.zero; lr.offsetMax = Vector2.zero;
+
+                var br = btnGo.GetComponent<RectTransform>();
+                br.anchorMin = new Vector2(0.18f, 0.46f - i * 0.085f);
+                br.anchorMax = new Vector2(0.82f, 0.53f - i * 0.085f);
+                br.offsetMin = Vector2.zero; br.offsetMax = Vector2.zero;
+            }
+
+            buttons[0].onClick.AddListener(menu.NewGame);
+            buttons[1].onClick.AddListener(menu.ContinueGame);
+            buttons[2].onClick.AddListener(menu.OpenChapters);
+            buttons[3].onClick.AddListener(menu.Quit);
+
+            var noteGo = new GameObject("Note");
+            noteGo.transform.SetParent(canvasGo.transform, false);
+            var note = noteGo.AddComponent<UnityEngine.UI.Text>();
+            note.font = font;
+            note.fontSize = 22;
+            note.color = new Color(0.55f, 0.58f, 0.64f);
+            note.alignment = TextAnchor.LowerCenter;
+            note.text = "Free. Offline. No ads.";
+            var nr = note.rectTransform;
+            nr.anchorMin = new Vector2(0.1f, 0.04f); nr.anchorMax = new Vector2(0.9f, 0.10f);
+            nr.offsetMin = Vector2.zero; nr.offsetMax = Vector2.zero;
+
+            EditorSceneManager.SaveScene(scene, path);
+            Debug.Log("[GameBuilder] menu scene built.");
+        }
+
         static void OrderBuildScenes()
         {
             var order = new[]
             {
+                "Assets/_Project/Scenes/Menu/Menu.unity",
                 BootstrapScene,
                 "Assets/_Project/Scenes/Ch01/Ch01_VerticalSlice.unity",
                 "Assets/_Project/Scenes/Ch02/Ch02_Mansion.unity",
