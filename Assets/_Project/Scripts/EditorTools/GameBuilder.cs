@@ -34,6 +34,7 @@ namespace Chhalawa.EditorTools
 
             WireAudio();
             OrderBuildScenes();
+            FixVisuals();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -154,6 +155,69 @@ namespace Chhalawa.EditorTools
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(paths[i]);
                 prop.GetArrayElementAtIndex(i).objectReferenceValue = clip;
             }
+        }
+
+        /// <summary>
+        /// A generated project has no skybox and no ambient set, so the camera clears to black and the
+        /// phone shows an empty screen. This gives every scene a visible background, a lit ground
+        /// material and an on-device readout.
+        /// </summary>
+        static void FixVisuals()
+        {
+            var sky = new Color(0.55f, 0.62f, 0.72f);
+
+            foreach (var path in new[]
+            {
+                BootstrapScene,
+                "Assets/_Project/Scenes/Ch01/Ch01_VerticalSlice.unity"
+            })
+            {
+                if (!File.Exists(path)) continue;
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+
+                RenderSettings.skybox = null;
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+                RenderSettings.ambientLight = new Color(0.55f, 0.58f, 0.65f);
+                RenderSettings.fog = true;
+                RenderSettings.fogColor = sky;
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogDensity = 0.012f;
+
+                foreach (var cam in Object.FindObjectsOfType<Camera>())
+                {
+                    cam.clearFlags = CameraClearFlags.SolidColor;
+                    cam.backgroundColor = sky;
+                    cam.farClipPlane = 200f;
+                }
+
+                var ground = GameObject.Find("Ground_Snow_Graybox");
+                if (ground != null)
+                {
+                    var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                    mat.color = new Color(0.86f, 0.89f, 0.94f);
+                    ground.GetComponent<Renderer>().sharedMaterial = mat;
+                }
+
+                foreach (var box in new[] { "Ch01_Bus", "Ch01_Roadblock", "Ch01_Dhaba", "Ch01_ForestGate", "Ch01_MansionFacade" })
+                {
+                    var go = GameObject.Find(box);
+                    if (go == null) continue;
+                    var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                    mat.color = new Color(0.42f, 0.36f, 0.30f);
+                    go.GetComponent<Renderer>().sharedMaterial = mat;
+                }
+
+                if (GameObject.Find("DebugHud") == null)
+                {
+                    var hud = new GameObject("DebugHud");
+                    hud.AddComponent<Chhalawa.UI.DebugHud>();
+                }
+
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
+
+            Debug.Log("[GameBuilder] visuals fixed: sky colour, ground and box materials, debug HUD.");
         }
 
         static void OrderBuildScenes()
