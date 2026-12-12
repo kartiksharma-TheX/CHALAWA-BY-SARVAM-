@@ -125,6 +125,11 @@ namespace Chhalawa.EditorTools
                 }
             }
 
+            // Boot flow: bootstrap scene hands over to Chapter 1.
+            var boot = GameObject.Find("GameBootstrap");
+            if (boot != null && boot.GetComponent<BootFlow>() == null)
+                boot.AddComponent<BootFlow>();
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log("[GameBuilder] audio wired into the bootstrap scene.");
