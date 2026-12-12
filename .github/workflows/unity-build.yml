@@ -41,9 +41,19 @@ jobs:
           testMode: editmode
           customParameters: -define:CHHALAWA_NO_NETWORK -logFile /github/workspace/unity.log
 
+      - name: Upload Unity artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-artifacts
+          path: artifacts
+          if-no-files-found: ignore
+
       - name: Diagnostics - find and print any Unity log
         if: always()
         run: |
+          echo "===== tail of artifacts/editmode.log ====="
+          tail -300 artifacts/editmode.log 2>/dev/null || echo "no editmode.log"
           echo "=== workspace tree (depth 3) ==="
           find . -maxdepth 3 -type d | grep -v '\.git' | head -40
           echo "=== log files ==="
