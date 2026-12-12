@@ -1,0 +1,63 @@
+name: CHHALAWA Phase 1
+
+on:
+  push:
+    branches: [ main, dev ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-and-build:
+    name: Validate, test, build Android + Windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-
+
+      # EditMode tests. CI builds with networking stripped: the voice pack downloader
+      # compiles out under CHHALAWA_NO_NETWORK, so a stray socket fails the gate.
+      - name: EditMode tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.3.30f1
+          testMode: editmode
+          customParameters: -define:CHHALAWA_NO_NETWORK
+
+      - name: Build validation (G1)
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.3.30f1
+          targetPlatform: StandaloneWindows64
+          customParameters: -executeMethod Chhalawa.EditorTools.BuildValidation.RunAllCI -define:CHHALAWA_NO_NETWORK
+
+      - name: Build Android (ARM64)
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.3.30f1
+          targetPlatform: Android
+          androidTargetSdkVersion: 34
+          customParameters: -define:CHHALAWA_NO_NETWORK
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chhalawa-phase1-builds
+          path: build

@@ -1,0 +1,19 @@
+{
+  "name": "Chhalawa.Interaction",
+  "rootNamespace": "Chhalawa.Interaction",
+  "references": [
+    "Chhalawa.Core",
+    "Chhalawa.Narrative",
+    "Chhalawa.Audio",
+    "Chhalawa.AI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
