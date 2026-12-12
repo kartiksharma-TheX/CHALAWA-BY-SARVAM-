@@ -2,7 +2,8 @@
   "name": "Chhalawa.Audio",
   "rootNamespace": "Chhalawa.Audio",
   "references": [
-    "Chhalawa.Core"
+    "Chhalawa.Core",
+    "Chhalawa.AI"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
