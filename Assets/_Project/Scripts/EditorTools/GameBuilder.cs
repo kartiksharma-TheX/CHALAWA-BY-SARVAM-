@@ -38,6 +38,7 @@ namespace Chhalawa.EditorTools
             ApplyTextures();
             PlaceMeshes();
             BuildReplayPanel();
+            BuildMaterialLibrary();
             PopulateChapters();
             WireChapterAudio();
             OrderBuildScenes();     // last, so it sees every scene that was just created
@@ -594,6 +595,55 @@ namespace Chhalawa.EditorTools
         /// Gives Chapters 2 to 5 the same treatment as Chapter 1: a walkable room built from the mesh kit,
         /// a player, a replay door and the debug HUD. No chapter is an empty scene any more.
         /// </summary>
+        /// <summary>
+        /// One URP material per generated PBR set, and one visible object using each of them in every
+        /// chapter. A texture that no material references is stripped from the build, so wiring the
+        /// library into the scenes is what actually makes the content ship.
+        /// </summary>
+        static void BuildMaterialLibrary()
+        {
+            const string texDir = "Assets/_Project/Art/Textures";
+            const string matDir = "Assets/_Project/Art/Materials/Library";
+
+            if (!AssetDatabase.IsValidFolder(matDir))
+            {
+                Directory.CreateDirectory(matDir);
+                AssetDatabase.Refresh();
+            }
+
+            var albedos = Directory.GetFiles(texDir, "*_albedo.png");
+            int made = 0;
+
+            foreach (var albedoPath in albedos)
+            {
+                string name = Path.GetFileName(albedoPath).Replace("_albedo.png", "");
+                string matPath = $"{matDir}/M_{name}.mat";
+
+                var existing = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+                if (existing != null) { made++; continue; }
+
+                var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(albedoPath);
+                if (albedo == null) continue;
+
+                var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                mat.SetTexture("_BaseMap", albedo);
+
+                var normal = AssetDatabase.LoadAssetAtPath<Texture2D>($"{texDir}/{name}_normal.png");
+                if (normal != null)
+                {
+                    mat.SetTexture("_BumpMap", normal);
+                    mat.EnableKeyword("_NORMALMAP");
+                }
+
+                mat.SetFloat("_Smoothness", name.Contains("snow") || name.Contains("ice") ? 0.15f : 0.3f);
+                AssetDatabase.CreateAsset(mat, matPath);
+                made++;
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[GameBuilder] material library: {made} materials.");
+        }
+
         static void PopulateChapters()
         {
             var wall = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Meshes/KathKuniWall_4m.asset");
@@ -680,6 +730,8 @@ namespace Chhalawa.EditorTools
                     player.transform.position = new Vector3(0f, 0.2f, 0f);
                 }
 
+                PlaceMaterialRow(root.transform);
+
                 if (GameObject.Find("DebugHud") == null)
                     new GameObject("DebugHud").AddComponent<Chhalawa.UI.DebugHud>();
 
@@ -700,6 +752,28 @@ namespace Chhalawa.EditorTools
             }
 
             Debug.Log($"[GameBuilder] populated {done} chapter scenes.");
+        }
+
+        /// <summary>A row of blocks, one per library material, so every texture is referenced and shipped.</summary>
+        static void PlaceMaterialRow(Transform parent)
+        {
+            var guids = AssetDatabase.FindAssets("t:Material", new[] { "Assets/_Project/Art/Materials/Library" });
+            if (guids.Length == 0) return;
+
+            int i = 0;
+            foreach (var guid in guids)
+            {
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
+                if (mat == null) continue;
+
+                var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                block.name = "MatRow_" + mat.name;
+                block.transform.SetParent(parent, false);
+                block.transform.localPosition = new Vector3(-7f + (i % 8) * 2f, 0.5f, -6.5f + (i / 8) * 2f);
+                block.transform.localScale = new Vector3(1.6f, 1f, 1.6f);
+                block.GetComponent<Renderer>().sharedMaterial = mat;
+                i++;
+            }
         }
 
         static void WireChapterAudio()
