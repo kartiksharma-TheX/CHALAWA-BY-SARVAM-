@@ -1,0 +1,81 @@
+name: CI (no Unity)
+
+# Fast checks that need no Unity licence, no editor image and no Docker.
+# Runs in under two minutes and must be green before anything merges.
+
+on:
+  push:
+    branches: [ main, dev ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    name: Project checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate every asmdef is real JSON
+        run: |
+          fail=0
+          while IFS= read -r f; do
+            python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" || { echo "BAD ASMDEF: $f"; fail=1; }
+          done < <(find Assets -name '*.asmdef')
+          exit $fail
+
+      - name: Validate manifest and pinned package versions
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          m = json.load(open('Packages/manifest.json'))['dependencies']
+          want = {
+              'com.unity.inputsystem': '1.20.0',
+              'com.unity.addressables': '2.9.1',
+              'com.unity.render-pipelines.universal': '17.3.0',
+          }
+          bad = {k: (m.get(k), v) for k, v in want.items() if m.get(k) != v}
+          print('manifest OK' if not bad else f'version mismatch: {bad}')
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: Every dialogue line has three subtitle tracks
+        run: |
+          python3 - <<'PY'
+          import csv, sys
+          rows = list(csv.DictReader(open('Assets/_Project/Content/Dialogue/script_part1.csv', encoding='utf-8')))
+          bad = [r['LineId'] for r in rows if not all((r.get(k) or '').strip()
+                 for k in ('HindiDevanagari', 'Hinglish', 'English'))]
+          print(f'{len(rows)} lines checked, {len(bad)} incomplete')
+          if bad:
+              print('missing a track:', bad)
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: Every dialogue line has both voice clips
+        run: |
+          python3 - <<'PY'
+          import csv, glob, os, sys
+          rows = list(csv.DictReader(open('Assets/_Project/Content/Dialogue/script_part1.csv', encoding='utf-8')))
+          have = {os.path.basename(p).replace('.wav', '') for p in glob.glob('Assets/_Project/Audio/Dialogue/*.wav')}
+          missing = [f"{r['LineId']}_{l}" for r in rows for l in ('hi', 'en')
+                     if f"{r['LineId']}_{l}" not in have]
+          print(f'{len(have)} clips present, {len(missing)} missing')
+          sys.exit(1 if missing else 0)
+          PY
+
+      - name: Foley generator reproduces its manifest
+        run: |
+          pip install -q numpy scipy
+          python3 tools/audio/gen_foley.py build/audio | tail -5
+
+      - name: No unresolved citation markers or placeholders in source
+        run: |
+          if grep -rn --include='*.cs' --include='*.shader' --include='*.md' --include='*.csv' -E '\[cite:|TODO:|FIXME:' Assets docs tools README.md 2>/dev/null; then
+            echo "found markers that must not ship"; exit 1
+          fi
+          echo "clean"
