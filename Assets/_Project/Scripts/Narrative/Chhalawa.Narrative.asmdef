@@ -3,7 +3,8 @@
   "rootNamespace": "Chhalawa.Narrative",
   "references": [
     "Chhalawa.Core",
-    "Chhalawa.Audio"
+    "Chhalawa.Audio",
+    "Chhalawa.Save"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
