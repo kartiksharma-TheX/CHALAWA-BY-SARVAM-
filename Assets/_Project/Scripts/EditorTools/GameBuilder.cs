@@ -38,6 +38,7 @@ namespace Chhalawa.EditorTools
             ApplyTextures();
             PlaceMeshes();
             BuildReplayPanel();
+            WireChapterAudio();
             OrderBuildScenes();     // last, so it sees every scene that was just created
 
             AssetDatabase.SaveAssets();
@@ -585,6 +586,66 @@ namespace Chhalawa.EditorTools
 
             EditorSceneManager.SaveScene(scene, path);
             Debug.Log("[GameBuilder] menu scene built.");
+        }
+
+        /// <summary>Every chapter gets its own bed, so the score changes when the chapter does.</summary>
+        static void WireChapterAudio()
+        {
+            var chapters = new (string scene, string explore, string tension)[]
+            {
+                ("Assets/_Project/Scenes/Ch01/Ch01_VerticalSlice.unity", "forest_night", "tension_mid"),
+                ("Assets/_Project/Scenes/Ch02/Ch02_Mansion.unity", "mansion_drone", "tension_low"),
+                ("Assets/_Project/Scenes/Ch03/Ch03_TimeShift.unity", "memory_2021", "tension_low"),
+                ("Assets/_Project/Scenes/Ch04/Ch04_ChaarDeewar.unity", "mansion_drone", "tension_mid"),
+                ("Assets/_Project/Scenes/Ch05/Ch05_Obri.unity", "obri_under", "cellar_breath")
+            };
+
+            int wired = 0;
+
+            foreach (var chapter in chapters)
+            {
+                if (!File.Exists(chapter.scene)) continue;
+
+                var scene = EditorSceneManager.OpenScene(chapter.scene, OpenSceneMode.Single);
+
+                var systems = GameObject.Find("Systems");
+                if (systems == null) systems = new GameObject("Systems");
+
+                var director = systems.GetComponent<Chhalawa.Audio.AudioDirector>();
+                if (director == null) director = systems.AddComponent<Chhalawa.Audio.AudioDirector>();
+
+                var so = new SerializedObject(director);
+                SetClip(so, "_exploreBed", $"Assets/_Project/Audio/Music/{chapter.explore}.ogg");
+                SetClip(so, "_tensionBed", $"Assets/_Project/Audio/Music/{chapter.tension}.ogg");
+                SetClip(so, "_chaseBed", "Assets/_Project/Audio/Music/chase.ogg");
+                SetClip(so, "_ambience", "Assets/_Project/Audio/Music/blizzard.ogg");
+                SetClipArray(so, "_snowSteps", new[]
+                {
+                    "Assets/_Project/Audio/footstep_snow_01.wav",
+                    "Assets/_Project/Audio/footstep_snow_02.wav",
+                    "Assets/_Project/Audio/footstep_snow_03.wav"
+                });
+                SetClipArray(so, "_woodSteps", new[]
+                {
+                    "Assets/_Project/Audio/footstep_wood_01.wav",
+                    "Assets/_Project/Audio/footstep_wood_02.wav"
+                });
+                SetClipArray(so, "_slateSteps", new[]
+                {
+                    "Assets/_Project/Audio/footstep_slate_01.wav",
+                    "Assets/_Project/Audio/footstep_slate_02.wav"
+                });
+                so.ApplyModifiedPropertiesWithoutUndo();
+
+                if (GameObject.Find("DebugHud") == null)
+                    new GameObject("DebugHud").AddComponent<Chhalawa.UI.DebugHud>();
+
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                wired++;
+            }
+
+            Debug.Log($"[GameBuilder] chapter audio wired in {wired} scenes.");
         }
 
         static void OrderBuildScenes()
