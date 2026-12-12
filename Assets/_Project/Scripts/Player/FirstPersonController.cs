@@ -67,22 +67,35 @@ namespace Chhalawa.Player
         {
             var settings = ServiceLocator.TryGet<GameSettings>(out var s) ? s : GameSettings.Defaults();
 
+            FeedDesktopInput();
             HandleLook(settings);
             HandleMove(settings);
             HandleLean();
             HandleCrouch();
 
-            if (_probe != null && Input.GetKeyDown(KeyCode.E))
+            if (_probe != null && PlayerInputState.ConsumeInteract())
             {
                 float speed = _warmth != null ? _warmth.InteractionSpeedMultiplier : 1f;
                 _probe.TryInteract(speed);
             }
         }
 
+        /// <summary>Desktop writes the same fields the touch layer writes, so one path drives both.</summary>
+        void FeedDesktopInput()
+        {
+            if (Application.isMobilePlatform) return;
+
+            PlayerInputState.Move = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+            PlayerInputState.LookDelta = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y")) * _lookSensitivity;
+            PlayerInputState.Sprint = Input.GetKey(KeyCode.LeftShift);
+            PlayerInputState.Crouch = Input.GetKey(KeyCode.LeftControl);
+            if (Input.GetKeyDown(KeyCode.E)) PlayerInputState.InteractPressed = true;
+        }
+
         void HandleLook(GameSettings settings)
         {
-            float mx = Input.GetAxis("Mouse X") * _lookSensitivity;
-            float my = Input.GetAxis("Mouse Y") * _lookSensitivity;
+            float mx = PlayerInputState.LookDelta.x;
+            float my = PlayerInputState.LookDelta.y;
 
             _yaw += mx;
             _pitch = Mathf.Clamp(_pitch - my, -85f, 85f);
@@ -95,12 +108,12 @@ namespace Chhalawa.Player
 
         void HandleMove(GameSettings settings)
         {
-            float h = Input.GetAxisRaw("Horizontal");
-            float v = Input.GetAxisRaw("Vertical");
+            float h = PlayerInputState.Move.x;
+            float v = PlayerInputState.Move.y;
             Vector3 wish = transform.right * h + transform.forward * v;
             if (wish.sqrMagnitude > 1f) wish.Normalize();
 
-            bool wantsSprint = Input.GetKey(KeyCode.LeftShift) && v > 0.1f && !_crouching && _stamina > 1f;
+            bool wantsSprint = PlayerInputState.Sprint && v > 0.1f && !_crouching && _stamina > 1f;
             IsSprinting = wantsSprint;
 
             _stamina = wantsSprint
@@ -142,7 +155,7 @@ namespace Chhalawa.Player
         {
             float input = 0f;
             if (Input.GetKey(KeyCode.Q)) input -= 1f;
-            if (Input.GetKey(KeyCode.E) && !Input.GetKey(KeyCode.LeftControl)) input += 1f;
+            if (Input.GetKey(KeyCode.R)) input += 1f;
 
             _currentLean = Mathf.MoveTowards(_currentLean, input * _leanOffset, 4f * Time.deltaTime);
             if (_camera != null)
@@ -155,7 +168,7 @@ namespace Chhalawa.Player
 
         void HandleCrouch()
         {
-            bool wants = Input.GetKey(KeyCode.LeftControl);
+            bool wants = PlayerInputState.Crouch;
             if (wants == _crouching) return;
 
             _crouching = wants;
