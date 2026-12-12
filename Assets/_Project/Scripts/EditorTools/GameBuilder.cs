@@ -31,14 +31,14 @@ namespace Chhalawa.EditorTools
             DialogueCsvImporter.Import();
             Chapter1Builder.Build();
             SceneBootstrapper.Create();
+            BuildMenuScene();       // before the build order, so the menu is scene 0
 
             WireAudio();
-            OrderBuildScenes();
             FixVisuals();
             ApplyTextures();
             PlaceMeshes();
             BuildReplayPanel();
-            BuildMenuScene();
+            OrderBuildScenes();     // last, so it sees every scene that was just created
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
