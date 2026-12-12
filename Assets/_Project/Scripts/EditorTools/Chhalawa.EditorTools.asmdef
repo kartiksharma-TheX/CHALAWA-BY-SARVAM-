@@ -2,17 +2,17 @@
   "name": "Chhalawa.EditorTools",
   "rootNamespace": "Chhalawa.EditorTools",
   "references": [
-    "Chhalawa.Core",
-    "Chhalawa.Boot",
-    "Chhalawa.Save",
-    "Chhalawa.Platform",
-    "Chhalawa.Narrative",
-    "Chhalawa.UI",
-    "Chhalawa.Player",
-    "Chhalawa.Interaction",
-    "Chhalawa.World",
     "Chhalawa.AI",
-    "Chhalawa.Audio"
+    "Chhalawa.Audio",
+    "Chhalawa.Boot",
+    "Chhalawa.Core",
+    "Chhalawa.Interaction",
+    "Chhalawa.Narrative",
+    "Chhalawa.Platform",
+    "Chhalawa.Player",
+    "Chhalawa.Save",
+    "Chhalawa.UI",
+    "Chhalawa.World"
   ],
   "includePlatforms": [
     "Editor"

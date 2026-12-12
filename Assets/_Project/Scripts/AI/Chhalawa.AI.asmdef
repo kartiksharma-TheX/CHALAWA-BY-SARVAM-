@@ -2,7 +2,8 @@
   "name": "Chhalawa.AI",
   "rootNamespace": "Chhalawa.AI",
   "references": [
-    "Chhalawa.Core"
+    "Chhalawa.Core",
+    "Chhalawa.Save"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

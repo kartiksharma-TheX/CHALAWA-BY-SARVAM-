@@ -3,9 +3,11 @@
   "rootNamespace": "Chhalawa.Interaction",
   "references": [
     "Chhalawa.Core",
+    "Chhalawa.Save",
     "Chhalawa.Narrative",
     "Chhalawa.Audio",
-    "Chhalawa.AI"
+    "Chhalawa.AI",
+    "Chhalawa.World"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

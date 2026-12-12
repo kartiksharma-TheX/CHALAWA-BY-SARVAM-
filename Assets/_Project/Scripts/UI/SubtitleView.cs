@@ -11,7 +11,7 @@ namespace Chhalawa.UI
     /// Bottom-centre dialogue box: max two lines, 42 characters per line, timing from the clip
     /// markers, never overlapping (GDD 14.2).
     /// </summary>
-    public class SubtitleView : MonoBehaviour
+    public class SubtitleView : MonoBehaviour, ISubtitleSink
     {
         public const int MaxCharsPerLine = 42;
 

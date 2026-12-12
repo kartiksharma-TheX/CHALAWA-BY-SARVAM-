@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using Chhalawa.Audio;
 using Chhalawa.Core;
-using Chhalawa.UI;
 using UnityEngine;
 
 namespace Chhalawa.Narrative
@@ -14,7 +13,7 @@ namespace Chhalawa.Narrative
     public class DialogueRunner : MonoBehaviour
     {
         [SerializeField] AudioSource _voiceSource;
-        [SerializeField] SubtitleView _subtitles;
+        [SerializeField] MonoBehaviour _subtitleSink;   // any ISubtitleSink, wired in the inspector
         [SerializeField] AudioBus _audioBus;
 
         public bool IsPlaying { get; private set; }
@@ -77,7 +76,7 @@ namespace Chhalawa.Narrative
                 }
 
                 if (_audioBus != null) _audioBus.DuckForDialogue(true);
-                if (_subtitles != null) _subtitles.Enqueue(line, track);
+                if (_subtitleSink is ISubtitleSink sink) sink.Enqueue(line, track);
 
                 float duration = line.DurationFor(clip);
                 yield return new WaitForSeconds(duration);

@@ -3,7 +3,12 @@
   "rootNamespace": "Chhalawa.UI",
   "references": [
     "Chhalawa.Core",
-    "Chhalawa.Narrative"
+    "Chhalawa.Save",
+    "Chhalawa.Platform",
+    "Chhalawa.Narrative",
+    "Chhalawa.Audio",
+    "Chhalawa.AI",
+    "Chhalawa.Interaction"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
