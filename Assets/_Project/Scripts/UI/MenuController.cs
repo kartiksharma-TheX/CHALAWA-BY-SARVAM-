@@ -13,7 +13,6 @@ namespace Chhalawa.UI
         [SerializeField] GameObject _mainPanel;
         [SerializeField] GameObject _chapterPanel;
         [SerializeField] GameObject _settingsPanel;
-        [SerializeField] string _bootstrapScene = "Bootstrap";
         [SerializeField] string _firstChapterScene = "Ch01_VerticalSlice";
 
         public event Action<string> SceneRequested;

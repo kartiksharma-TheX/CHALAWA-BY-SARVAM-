@@ -2,13 +2,14 @@ using System;
 using Chhalawa.Core;
 using Chhalawa.Interaction;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Chhalawa.Player
 {
     /// <summary>
     /// Full-body first person: walk, sprint, crouch, lean. Footsteps fire on the foot-plant frame,
     /// never on a timer (GDD 16.4). Cold slows interaction but never kills.
+    /// Uses the legacy Input class on purpose: no package dependency, so the build cannot break
+    /// on an Input System version, and the project ships without an .inputactions asset.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class FirstPersonController : MonoBehaviour
@@ -30,6 +31,7 @@ namespace Chhalawa.Player
         [SerializeField] float _leanOffset = 0.35f;
         [SerializeField] float _leanRoll = 6f;
         [SerializeField] Transform _camera;
+        [SerializeField] float _lookSensitivity = 2.2f;
 
         [Header("Footsteps")]
         [SerializeField] float _stepDistance = 0.78f;
@@ -39,10 +41,10 @@ namespace Chhalawa.Player
         InteractionProbe _probe;
         WarmthSystem _warmth;
 
-        InputAction _move, _look, _sprint, _crouch, _lean, _interact;
         Vector3 _velocity;
         float _stamina;
-        float _yaw, _pitch;
+        float _yaw;
+        float _pitch;
         float _distanceSinceStep;
         float _currentLean;
         bool _crouching;
@@ -58,55 +60,32 @@ namespace Chhalawa.Player
             _probe = GetComponent<InteractionProbe>();
             _warmth = GetComponent<WarmthSystem>();
             _stamina = _maxStamina;
-            BuildActions();
-        }
-
-        void BuildActions()
-        {
-            _move = new InputAction("Move", InputActionType.Value);
-            _move.AddCompositeBinding("2DVector")
-                 .With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
-                 .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
-            _move.AddBinding("<Gamepad>/leftStick");
-
-            _look = new InputAction("Look", InputActionType.Value);
-            _look.AddBinding("<Mouse>/delta");
-            _look.AddBinding("<Gamepad>/rightStick");
-
-            _sprint = new InputAction("Sprint", binding: "<Keyboard>/leftShift");
-            _crouch = new InputAction("Crouch", binding: "<Keyboard>/leftCtrl");
-            _lean = new InputAction("Lean", InputActionType.Value);
-            _lean.AddCompositeBinding("1DAxis").With("Negative", "<Keyboard>/q").With("Positive", "<Keyboard>/e");
-            _interact = new InputAction("Interact", binding: "<Keyboard>/e");
-        }
-
-        void OnEnable()
-        {
-            _move.Enable(); _look.Enable(); _sprint.Enable();
-            _crouch.Enable(); _lean.Enable(); _interact.Enable();
-        }
-
-        void OnDisable()
-        {
-            _move.Disable(); _look.Disable(); _sprint.Disable();
-            _crouch.Disable(); _lean.Disable(); _interact.Disable();
+            _yaw = transform.eulerAngles.y;
         }
 
         void Update()
         {
             var settings = ServiceLocator.TryGet<GameSettings>(out var s) ? s : GameSettings.Defaults();
+
             HandleLook(settings);
             HandleMove(settings);
-            HandleLean(settings);
+            HandleLean();
             HandleCrouch();
-            HandleInteract();
+
+            if (_probe != null && Input.GetKeyDown(KeyCode.E))
+            {
+                float speed = _warmth != null ? _warmth.InteractionSpeedMultiplier : 1f;
+                _probe.TryInteract(speed);
+            }
         }
 
         void HandleLook(GameSettings settings)
         {
-            Vector2 delta = _look.ReadValue<Vector2>() * 0.08f;
-            _yaw += delta.x;
-            _pitch = Mathf.Clamp(_pitch - delta.y, -85f, 85f);
+            float mx = Input.GetAxis("Mouse X") * _lookSensitivity;
+            float my = Input.GetAxis("Mouse Y") * _lookSensitivity;
+
+            _yaw += mx;
+            _pitch = Mathf.Clamp(_pitch - my, -85f, 85f);
 
             float shake = settings.ReduceCameraShake ? 0f : 1f;
             transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
@@ -116,11 +95,12 @@ namespace Chhalawa.Player
 
         void HandleMove(GameSettings settings)
         {
-            Vector2 input = _move.ReadValue<Vector2>();
-            Vector3 wish = transform.right * input.x + transform.forward * input.y;
+            float h = Input.GetAxisRaw("Horizontal");
+            float v = Input.GetAxisRaw("Vertical");
+            Vector3 wish = transform.right * h + transform.forward * v;
             if (wish.sqrMagnitude > 1f) wish.Normalize();
 
-            bool wantsSprint = _sprint.IsPressed() && input.y > 0.1f && !_crouching && _stamina > 1f;
+            bool wantsSprint = Input.GetKey(KeyCode.LeftShift) && v > 0.1f && !_crouching && _stamina > 1f;
             IsSprinting = wantsSprint;
 
             _stamina = wantsSprint
@@ -154,13 +134,16 @@ namespace Chhalawa.Player
         string SurfaceUnderFeet()
         {
             if (Physics.Raycast(transform.position + Vector3.up * 0.2f, Vector3.down, out var hit, 2f, _groundMask))
-                return hit.collider.sharedMesh != null ? hit.collider.tag : "snow";
+                return string.IsNullOrEmpty(hit.collider.tag) ? "snow" : hit.collider.tag;
             return "snow";
         }
 
-        void HandleLean(GameSettings settings)
+        void HandleLean()
         {
-            float input = _lean.ReadValue<float>();
+            float input = 0f;
+            if (Input.GetKey(KeyCode.Q)) input -= 1f;
+            if (Input.GetKey(KeyCode.E) && !Input.GetKey(KeyCode.LeftControl)) input += 1f;
+
             _currentLean = Mathf.MoveTowards(_currentLean, input * _leanOffset, 4f * Time.deltaTime);
             if (_camera != null)
             {
@@ -172,19 +155,13 @@ namespace Chhalawa.Player
 
         void HandleCrouch()
         {
-            bool wants = _crouch.IsPressed();
+            bool wants = Input.GetKey(KeyCode.LeftControl);
             if (wants == _crouching) return;
+
             _crouching = wants;
             _controller.height = _crouching ? _crouchHeight : _standHeight;
             _controller.center = new Vector3(0f, _controller.height * 0.5f, 0f);
             CrouchChanged?.Invoke(_crouching);
-        }
-
-        void HandleInteract()
-        {
-            if (_probe == null || !_interact.WasPressedThisFrame()) return;
-            float speed = _warmth != null ? _warmth.InteractionSpeedMultiplier : 1f;
-            _probe.TryInteract(speed);
         }
     }
 }

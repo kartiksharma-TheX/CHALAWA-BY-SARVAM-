@@ -16,7 +16,6 @@ namespace Chhalawa.AI
         [Header("Speeds (GDD 6.3)")]
         [SerializeField] float _patrolSpeed = 1.4f;
         [SerializeField] float _chargeSpeed = 4.2f;
-        [SerializeField] float _tellSeconds = 0.6f;
 
         [Header("Ranges")]
         [SerializeField] float _stalkDistance = 18f;
