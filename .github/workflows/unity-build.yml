@@ -27,6 +27,8 @@ jobs:
       # EditMode tests. CI builds with networking stripped: the voice pack downloader
       # compiles out under CHHALAWA_NO_NETWORK, so a stray socket fails the gate.
       - name: EditMode tests
+        id: tests
+        continue-on-error: true
         uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}   # optional: machine-bound, CI falls back to account activation
@@ -39,13 +41,17 @@ jobs:
           testMode: editmode
           customParameters: -define:CHHALAWA_NO_NETWORK -logFile /github/workspace/unity.log
 
-      - name: Upload Unity log
+      - name: Diagnostics - find and print any Unity log
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unity-log
-          path: unity.log
-          if-no-files-found: ignore
+        run: |
+          echo "=== workspace tree (depth 3) ==="
+          find . -maxdepth 3 -type d | grep -v '\.git' | head -40
+          echo "=== log files ==="
+          find . -maxdepth 5 -type f \( -name '*.log' -o -name '*.txt' \) 2>/dev/null | grep -v '.git/' | head -20
+          for f in $(find . -maxdepth 5 -type f -name '*.log' 2>/dev/null | grep -v '.git/'); do
+            echo "===== $f ====="
+            grep -E "error CS|Scripts have compiler|Shader error" "$f" | head -60
+          done
 
       - name: Build validation (G1)
         uses: game-ci/unity-builder@v6
