@@ -5,6 +5,8 @@ name: CHHALAWA Phase 1
 # 6000.3.30f1 (docker.io/unityci/editor:ubuntu-6000.3.30f1-... is not found),
 # so this runs only when triggered by hand. Build locally until the image lands.
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
