@@ -21,3 +21,6 @@
 *.aab
 *.unitypackage
 Assets/AssetStoreTools*
+
+# TTS models: re-download with tools/voice/README.md
+voices/
