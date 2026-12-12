@@ -76,6 +76,7 @@ jobs:
           containerRegistryImageVersion: '4'
           targetPlatform: Android
           androidTargetSdkVersion: 34
+          versioning: None        # semantic versioning refuses a tree dirtied by the test artifacts
           customParameters: -define:CHHALAWA_NO_NETWORK
 
       - uses: actions/upload-artifact@v4
