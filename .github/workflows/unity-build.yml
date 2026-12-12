@@ -26,33 +26,36 @@ jobs:
       - name: EditMode tests
         uses: game-ci/unity-test-runner@v4
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}   # optional: machine-bound, CI falls back to account activation
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.3.30f1
+          unityVersion: auto
+          cliVersion: v0.1.69
           testMode: editmode
           customParameters: -define:CHHALAWA_NO_NETWORK
 
       - name: Build validation (G1)
-        uses: game-ci/unity-builder@v4
+        uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}   # optional: machine-bound, CI falls back to account activation
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.3.30f1
+          unityVersion: auto
+          cliVersion: v0.1.69
           targetPlatform: StandaloneWindows64
           customParameters: -executeMethod Chhalawa.EditorTools.BuildValidation.RunAllCI -define:CHHALAWA_NO_NETWORK
 
       - name: Build Android (ARM64)
-        uses: game-ci/unity-builder@v4
+        uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}   # optional: machine-bound, CI falls back to account activation
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.3.30f1
+          unityVersion: auto
+          cliVersion: v0.1.69
           targetPlatform: Android
           androidTargetSdkVersion: 34
           customParameters: -define:CHHALAWA_NO_NETWORK
