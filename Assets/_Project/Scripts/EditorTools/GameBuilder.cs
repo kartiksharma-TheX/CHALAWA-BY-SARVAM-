@@ -36,6 +36,8 @@ namespace Chhalawa.EditorTools
             OrderBuildScenes();
             FixVisuals();
             ApplyTextures();
+            PlaceMeshes();
+            BuildReplayPanel();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -128,6 +130,10 @@ namespace Chhalawa.EditorTools
             }
 
             // Boot flow: bootstrap scene hands over to Chapter 1.
+            var canvas = GameObject.Find("SubtitleCanvas");
+            if (canvas != null && canvas.GetComponent<Chhalawa.UI.PersistentObject>() == null)
+                canvas.AddComponent<Chhalawa.UI.PersistentObject>();
+
             var boot = GameObject.Find("GameBootstrap");
             if (boot != null && boot.GetComponent<BootFlow>() == null)
                 boot.AddComponent<BootFlow>();
@@ -281,6 +287,187 @@ namespace Chhalawa.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log($"[GameBuilder] textures applied to {applied} objects.");
+        }
+
+        /// <summary>Real geometry in Chapter 1: a Kath-Kuni courtyard, deodar trees, snow banks.</summary>
+        static void PlaceMeshes()
+        {
+            ProceduralMeshKit.GenerateAll();
+
+            var wall = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Meshes/KathKuniWall_4m.asset");
+            var tree = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Meshes/DeodarTree_LOD0.asset");
+            var bank = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Meshes/SnowBank_3m.asset");
+
+            if (wall == null || tree == null)
+            {
+                Debug.LogWarning("[GameBuilder] mesh kit produced no meshes; skipping placement.");
+                return;
+            }
+
+            var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/Ch01/Ch01_VerticalSlice.unity", OpenSceneMode.Single);
+
+            var stone = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/Generated/M_stone_rubble.mat");
+            var timber = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/Generated/M_timber_deodar.mat");
+            var snow = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/Generated/M_snow_deep.mat");
+
+            var root = GameObject.Find("GeneratedGeometry");
+            if (root != null) Object.DestroyImmediate(root);
+            root = new GameObject("GeneratedGeometry");
+
+            // Courtyard: four walls forming a 12 x 12 m enclosure in front of the mansion.
+            var centre = new Vector3(-14f, 0f, 44f);
+            for (int i = 0; i < 3; i++)
+            {
+                Spawn(wall, stone, root.transform, centre + new Vector3(-6f + i * 4f, 0f, -6f), Quaternion.identity, "Wall_N" + i);
+                Spawn(wall, stone, root.transform, centre + new Vector3(-6f + i * 4f, 0f, 6f), Quaternion.Euler(0, 180, 0), "Wall_S" + i);
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                Spawn(wall, stone, root.transform, centre + new Vector3(-6f, 0f, -4f + i * 4f), Quaternion.Euler(0, 90, 0), "Wall_W" + i);
+                Spawn(wall, stone, root.transform, centre + new Vector3(6f, 0f, -4f + i * 4f), Quaternion.Euler(0, -90, 0), "Wall_E" + i);
+            }
+
+            // Deodar line along the forest path.
+            for (int i = 0; i < 10; i++)
+            {
+                float z = 26f + i * 3.2f;
+                float x = (i % 2 == 0) ? -3.2f : 3.4f;
+                Spawn(tree, timber, root.transform, new Vector3(x, 0f, z), Quaternion.Euler(0, i * 37f, 0), "Deodar_" + i);
+            }
+
+            // Snow banks at the path edges.
+            for (int i = 0; i < 6; i++)
+                Spawn(bank, snow, root.transform, new Vector3((i % 2 == 0) ? -5f : 5.2f, 0f, 22f + i * 5f), Quaternion.Euler(0, i * 61f, 0), "Bank_" + i);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[GameBuilder] placed courtyard walls, deodar line and snow banks.");
+        }
+
+        static void Spawn(Mesh mesh, Material mat, Transform parent, Vector3 pos, Quaternion rot, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            go.transform.rotation = rot;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            if (mat != null) renderer.sharedMaterial = mat;
+            else renderer.sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        }
+
+        /// <summary>Three-question interrogation panel, wired to the Replay Test on the forest gate door.</summary>
+        static void BuildReplayPanel()
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/Ch01/Ch01_VerticalSlice.unity", OpenSceneMode.Single);
+
+            var old = GameObject.Find("ReplayPanel");
+            if (old != null) Object.DestroyImmediate(old);
+
+            var canvasGo = new GameObject("ReplayPanel");
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 50;
+            canvasGo.AddComponent<UnityEngine.UI.CanvasScaler>().uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            canvasGo.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            var questionGo = new GameObject("QuestionText");
+            questionGo.transform.SetParent(canvasGo.transform, false);
+            var questionText = questionGo.AddComponent<UnityEngine.UI.Text>();
+            questionText.font = font;
+            questionText.fontSize = 34;
+            questionText.color = Color.white;
+            questionText.alignment = TextAnchor.UpperCenter;
+            questionText.text = "Sawal baaki: 3";
+            var qr = questionText.rectTransform;
+            qr.anchorMin = new Vector2(0.1f, 0.78f); qr.anchorMax = new Vector2(0.9f, 0.95f);
+            qr.offsetMin = Vector2.zero; qr.offsetMax = Vector2.zero;
+
+            var statusGo = new GameObject("StatusText");
+            statusGo.transform.SetParent(canvasGo.transform, false);
+            var statusText = statusGo.AddComponent<UnityEngine.UI.Text>();
+            statusText.font = font;
+            statusText.fontSize = 28;
+            statusText.color = new Color(1f, 0.85f, 0.4f);
+            statusText.alignment = TextAnchor.LowerCenter;
+            var sr = statusText.rectTransform;
+            sr.anchorMin = new Vector2(0.1f, 0.2f); sr.anchorMax = new Vector2(0.9f, 0.3f);
+            sr.offsetMin = Vector2.zero; sr.offsetMax = Vector2.zero;
+
+            var buttons = new UnityEngine.UI.Button[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var btnGo = new GameObject("Question" + i);
+                btnGo.transform.SetParent(canvasGo.transform, false);
+                var image = btnGo.AddComponent<UnityEngine.UI.Image>();
+                image.color = new Color(0.15f, 0.15f, 0.18f, 0.9f);
+                buttons[i] = btnGo.AddComponent<UnityEngine.UI.Button>();
+
+                var labelGo = new GameObject("Label");
+                labelGo.transform.SetParent(btnGo.transform, false);
+                var label = labelGo.AddComponent<UnityEngine.UI.Text>();
+                label.font = font;
+                label.fontSize = 26;
+                label.color = Color.white;
+                label.alignment = TextAnchor.MiddleCenter;
+                label.text = i == 0 ? "Tara kaunsa gaana gaati thi?" :
+                             i == 1 ? "Aaj kaun sa din hai?" :
+                                      "Main abhi kya pehen ke hoon?";
+                var lr = label.rectTransform;
+                lr.anchorMin = Vector2.zero; lr.anchorMax = Vector2.one;
+                lr.offsetMin = Vector2.zero; lr.offsetMax = Vector2.zero;
+
+                var br = btnGo.GetComponent<RectTransform>();
+                br.anchorMin = new Vector2(0.08f, 0.42f - i * 0.11f);
+                br.anchorMax = new Vector2(0.92f, 0.51f - i * 0.11f);
+                br.offsetMin = Vector2.zero; br.offsetMax = Vector2.zero;
+            }
+
+            var panel = canvasGo.AddComponent<Chhalawa.UI.ReplayTestPanel>();
+            var so = new SerializedObject(panel);
+            so.FindProperty("_root").objectReferenceValue = canvasGo;
+            so.FindProperty("_questionText").objectReferenceValue = questionText;
+            so.FindProperty("_statusText").objectReferenceValue = statusText;
+
+            var encounter = Object.FindObjectOfType<Chhalawa.AI.ReplayTest>();
+            if (encounter != null) so.FindProperty("_encounter").objectReferenceValue = encounter;
+
+            var buttonsProp = so.FindProperty("_questionButtons");
+            if (buttonsProp != null)
+            {
+                buttonsProp.arraySize = 3;
+                for (int i = 0; i < 3; i++)
+                    buttonsProp.GetArrayElementAtIndex(i).objectReferenceValue = buttons[i];
+            }
+
+            var questionsProp = so.FindProperty("_questions");
+            if (questionsProp != null)
+            {
+                questionsProp.arraySize = 3;
+                string[] ids = { "SAFE_TARA_SONG", "TRAP_WHAT_DAY", "TRAP_WHAT_AM_I_WEARING" };
+                string[] texts =
+                {
+                    "Tara kaunsa gaana gaati thi?",
+                    "Aaj kaun sa din hai?",
+                    "Main abhi kya pehen ke hoon?"
+                };
+                for (int i = 0; i < 3; i++)
+                {
+                    var el = questionsProp.GetArrayElementAtIndex(i);
+                    el.FindPropertyRelative("Id").stringValue = ids[i];
+                    el.FindPropertyRelative("Hindi").stringValue = texts[i];
+                    el.FindPropertyRelative("Hinglish").stringValue = texts[i];
+                    el.FindPropertyRelative("English").stringValue = texts[i];
+                }
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[GameBuilder] replay panel built and wired.");
         }
 
         static void OrderBuildScenes()
