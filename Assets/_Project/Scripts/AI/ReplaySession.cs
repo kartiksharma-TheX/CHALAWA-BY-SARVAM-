@@ -63,6 +63,7 @@ namespace Chhalawa.AI
 
             UnanswerableInARow++;
             TemperatureRise += TemperatureRiseOnSilence;
+            WarmthPenalty += WarmthPenaltyPerWrong;
 
             if (UnanswerableInARow >= 3)
                 HasWithdrawn = true;
