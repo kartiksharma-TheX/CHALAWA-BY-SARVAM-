@@ -12,7 +12,9 @@
     "Chhalawa.Player",
     "Chhalawa.Save",
     "Chhalawa.UI",
-    "Chhalawa.World"
+    "Chhalawa.World",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
   ],
   "includePlatforms": [
     "Editor"

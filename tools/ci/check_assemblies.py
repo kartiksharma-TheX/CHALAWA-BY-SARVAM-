@@ -40,7 +40,13 @@ for cs in glob.glob("Assets/**/*.cs", recursive=True):
             problems += 1
 
 # every reference must resolve
-names = {v[0] for v in asmdefs.values()} | {"UnityEngine.TestRunner", "UnityEditor.TestRunner"}
+names = {v[0] for v in asmdefs.values()} | {
+    "UnityEngine.TestRunner", "UnityEditor.TestRunner",
+    "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Editor", "Unity.RenderPipelines.Core.Editor",
+    "Unity.InputSystem", "Unity.Addressables", "Unity.ResourceManager",
+    "Unity.ugui", "UnityEngine.UI",
+}
 for f in glob.glob("Assets/**/*.asmdef", recursive=True):
     for r in json.load(open(f)).get("references", []):
         if r not in names:
