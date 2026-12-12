@@ -63,17 +63,20 @@ jobs:
             grep -E "error CS|Scripts have compiler|Shader error" "$f" | head -60
           done
 
-      # The two build steps stay disabled until a scene exists in Build Settings.
-      # SceneBootstrapper creates the chapter scenes inside the editor, so they are not in git,
-      # and a player build with zero scenes fails for a reason that has nothing to do with the code.
-      # Enable these once Assets/_Project/Scenes/Bootstrap/Bootstrap.unity is committed.
-      #
-      # - name: Build Windows
-      #   uses: game-ci/unity-builder@v6
-      #   ...
-      # - name: Build Android
-      #   uses: game-ci/unity-builder@v6
-      #   ...
+      - name: Build Android APK
+        id: build
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          cliVersion: v0.1.69
+          containerRegistryImageVersion: '4'
+          targetPlatform: Android
+          androidTargetSdkVersion: 34
+          customParameters: -define:CHHALAWA_NO_NETWORK
 
       - uses: actions/upload-artifact@v4
         with:
