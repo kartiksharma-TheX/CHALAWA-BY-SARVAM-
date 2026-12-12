@@ -18,7 +18,7 @@ namespace Chhalawa.EditorTools
         public void OnPreprocessBuild(BuildReport report)
         {
             Debug.Log($"[Build] preparing scenes for {report.summary.platform}");
-            SceneBootstrapper.Create();
+            GameBuilder.Prepare();
 
             if (EditorBuildSettings.scenes == null || EditorBuildSettings.scenes.Length == 0)
                 Debug.LogError("[Build] no scenes in Build Settings after setup; the player will be empty.");
