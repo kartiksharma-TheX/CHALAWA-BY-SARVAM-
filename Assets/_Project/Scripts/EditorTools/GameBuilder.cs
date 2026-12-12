@@ -38,6 +38,7 @@ namespace Chhalawa.EditorTools
             ApplyTextures();
             PlaceMeshes();
             BuildReplayPanel();
+            PopulateChapters();
             WireChapterAudio();
             OrderBuildScenes();     // last, so it sees every scene that was just created
 
@@ -589,6 +590,118 @@ namespace Chhalawa.EditorTools
         }
 
         /// <summary>Every chapter gets its own bed, so the score changes when the chapter does.</summary>
+        /// <summary>
+        /// Gives Chapters 2 to 5 the same treatment as Chapter 1: a walkable room built from the mesh kit,
+        /// a player, a replay door and the debug HUD. No chapter is an empty scene any more.
+        /// </summary>
+        static void PopulateChapters()
+        {
+            var wall = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Meshes/KathKuniWall_4m.asset");
+            var beam = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Meshes/WoodBeam_3m.asset");
+            var bank = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Project/Art/Meshes/SnowBank_3m.asset");
+            var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player.prefab");
+            var doorPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/ReplayDoor.prefab");
+
+            if (wall == null || playerPrefab == null)
+            {
+                Debug.LogWarning("[GameBuilder] chapter population skipped: mesh kit or player prefab missing.");
+                return;
+            }
+
+            var stone = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/Generated/M_stone_rubble.mat");
+            var timber = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/Generated/M_timber_deodar.mat");
+            var snow = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/Generated/M_snow_deep.mat");
+
+            var chapters = new[]
+            {
+                "Assets/_Project/Scenes/Ch02/Ch02_Mansion.unity",
+                "Assets/_Project/Scenes/Ch03/Ch03_TimeShift.unity",
+                "Assets/_Project/Scenes/Ch04/Ch04_ChaarDeewar.unity",
+                "Assets/_Project/Scenes/Ch05/Ch05_Obri.unity"
+            };
+
+            int done = 0;
+
+            foreach (var path in chapters)
+            {
+                if (!File.Exists(path)) continue;
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+
+                var old = GameObject.Find("GeneratedGeometry");
+                if (old != null) Object.DestroyImmediate(old);
+                var root = new GameObject("GeneratedGeometry");
+
+                var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                ground.name = "Ground_Snow_Graybox";
+                ground.transform.SetParent(root.transform, false);
+                ground.transform.localScale = new Vector3(2f, 1f, 2f);
+                if (snow != null) ground.GetComponent<Renderer>().sharedMaterial = snow;
+
+                // A 16 x 16 m room: four walls per side, two walls deep.
+                for (int side = 0; side < 4; side++)
+                {
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float offset = -6f + i * 4f;
+                        Vector3 pos;
+                        Quaternion rot;
+
+                        switch (side)
+                        {
+                            case 0: pos = new Vector3(offset, 0f, 8f); rot = Quaternion.Euler(0, 180, 0); break;
+                            case 1: pos = new Vector3(offset, 0f, -8f); rot = Quaternion.identity; break;
+                            case 2: pos = new Vector3(-8f, 0f, offset); rot = Quaternion.Euler(0, 90, 0); break;
+                            default: pos = new Vector3(8f, 0f, offset); rot = Quaternion.Euler(0, -90, 0); break;
+                        }
+
+                        Spawn(wall, stone, root.transform, pos, rot, $"Wall_{side}_{i}");
+                    }
+                }
+
+                // Ceiling beams across the room.
+                if (beam != null)
+                    for (int i = 0; i < 4; i++)
+                        Spawn(beam, timber, root.transform, new Vector3(-6f + i * 4f, 3f, 0f), Quaternion.Euler(0, 90, 0), "Beam_" + i);
+
+                if (bank != null)
+                    for (int i = 0; i < 4; i++)
+                        Spawn(bank, snow, root.transform, new Vector3(-6f + i * 4f, 0f, 6.5f), Quaternion.Euler(0, i * 45f, 0), "Bank_" + i);
+
+                if (doorPrefab != null)
+                {
+                    var door = (GameObject)PrefabUtility.InstantiatePrefab(doorPrefab);
+                    door.transform.position = new Vector3(0f, 0f, 7.4f);
+                }
+
+                var existingPlayer = GameObject.Find("Player");
+                if (existingPlayer == null)
+                {
+                    var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
+                    player.transform.position = new Vector3(0f, 0.2f, 0f);
+                }
+
+                if (GameObject.Find("DebugHud") == null)
+                    new GameObject("DebugHud").AddComponent<Chhalawa.UI.DebugHud>();
+
+                RenderSettings.fog = true;
+                RenderSettings.fogColor = new Color(0.55f, 0.62f, 0.72f);
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogDensity = 0.02f;
+
+                foreach (var cam in Object.FindObjectsOfType<Camera>())
+                {
+                    cam.clearFlags = CameraClearFlags.SolidColor;
+                    cam.backgroundColor = new Color(0.5f, 0.56f, 0.66f);
+                }
+
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                done++;
+            }
+
+            Debug.Log($"[GameBuilder] populated {done} chapter scenes.");
+        }
+
         static void WireChapterAudio()
         {
             var chapters = new (string scene, string explore, string tension)[]
