@@ -20,6 +20,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Assembly references resolve
+        run: python3 tools/ci/check_assemblies.py
+
       - name: Validate every asmdef is real JSON
         run: |
           fail=0
