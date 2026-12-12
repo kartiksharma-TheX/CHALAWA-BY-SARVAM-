@@ -35,6 +35,7 @@ namespace Chhalawa.EditorTools
             WireAudio();
             OrderBuildScenes();
             FixVisuals();
+            ApplyTextures();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -218,6 +219,68 @@ namespace Chhalawa.EditorTools
             }
 
             Debug.Log("[GameBuilder] visuals fixed: sky colour, ground and box materials, debug HUD.");
+        }
+
+        /// <summary>Puts the generated PBR sets on the Chapter 1 graybox so the build is not flat colour.</summary>
+        static void ApplyTextures()
+        {
+            const string texDir = "Assets/_Project/Art/Textures";
+            const string matDir = "Assets/_Project/Art/Materials/Generated";
+
+            if (!AssetDatabase.IsValidFolder(matDir))
+            {
+                Directory.CreateDirectory(matDir);
+                AssetDatabase.Refresh();
+            }
+
+            var map = new (string objectName, string texture)[]
+            {
+                ("Ground_Snow_Graybox", "snow_deep"),
+                ("Ch01_Bus", "timber_deodar"),
+                ("Ch01_Roadblock", "stone_rubble"),
+                ("Ch01_Dhaba", "timber_deodar"),
+                ("Ch01_ForestGate", "timber_deodar"),
+                ("Ch01_MansionFacade", "slate_roof")
+            };
+
+            var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/Ch01/Ch01_VerticalSlice.unity", OpenSceneMode.Single);
+            int applied = 0;
+
+            foreach (var entry in map)
+            {
+                var go = GameObject.Find(entry.objectName);
+                if (go == null) continue;
+
+                string albedoPath = $"{texDir}/{entry.texture}_albedo.png";
+                string normalPath = $"{texDir}/{entry.texture}_normal.png";
+                var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(albedoPath);
+                if (albedo == null) continue;
+
+                string matPath = $"{matDir}/M_{entry.texture}.mat";
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+
+                if (mat == null)
+                {
+                    mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                    mat.SetTexture("_BaseMap", albedo);
+                    var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
+                    if (normal != null)
+                    {
+                        mat.SetTexture("_BumpMap", normal);
+                        mat.EnableKeyword("_NORMALMAP");
+                    }
+                    mat.SetFloat("_Smoothness", entry.texture == "snow_deep" ? 0.15f : 0.3f);
+                    AssetDatabase.CreateAsset(mat, matPath);
+                }
+
+                var renderer = go.GetComponent<Renderer>();
+                if (renderer != null) renderer.sharedMaterial = mat;
+                applied++;
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log($"[GameBuilder] textures applied to {applied} objects.");
         }
 
         static void OrderBuildScenes()
