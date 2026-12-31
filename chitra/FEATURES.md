@@ -236,7 +236,7 @@ Chitra is an independent social photo/video app — same product shape as Instag
 196. Deep-link intent filter (`chitra://`) registered in `app.json`
 
 ## 16 · Client / platform (16)
-197. Native React Native (Expo SDK 58, RN 0.89, Hermes) — **not a WebView, not HTML**
+197. Native React Native (Expo SDK 58, RN 0.88.2, Hermes, New Architecture) — **not a WebView, not HTML**
 198. Custom bottom tab bar with badges (no navigation dependency to bloat the APK)
 199. Stack navigation with push/back for Post, Profile, Settings, Extras, Create
 200. Floating action cluster (Create / Extras ✨ / Notifications 🔔)

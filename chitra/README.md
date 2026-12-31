@@ -17,7 +17,7 @@ chitra/
 │   ├── src/{auth,media,realtime,helpers,seed}.js
 │   └── src/routes/          # auth users posts comments stories reels messages
 │                            # notifications explore insights settings extras
-├── mobile/                  # Expo SDK 58 / RN 0.89 Android app (Kotlin shell)
+├── mobile/                  # Expo SDK 58 / RN 0.88.2 Android app (Kotlin shell)
 │   ├── App.tsx              # custom tab bar + stack router + FAB cluster
 │   ├── src/api.ts           # REST/WS client, token in SecureStore
 │   ├── src/store.tsx        # app state, realtime socket, toasts, haptics
@@ -79,7 +79,8 @@ This sandbox can compile and verify the entire **JS/TS bundle** — it does (see
 
 **Verified in-sandbox:**
 - `npx tsc --noEmit` → exit 0 (no type errors across 20 client files)
-- `npx expo export --platform android` → **3004 modules bundled, AppEntry.hbc 4.6 MB** — the app compiles for Android, it just needs a native toolchain to link
+- `npx expo export --platform android` → **3007 modules bundled, AppEntry.hbc 4.6 MB Hermes bytecode** — the app compiles for Android, it just needs a native toolchain to link
+- `npx expo prebuild --platform android --no-install` → ✔ Kotlin project generated (`MainActivity.kt`, `MainApplication.kt`, `AndroidManifest.xml` with camera/media/notifications/location/vibrate permissions, `chitra://` deep link, `newArchEnabled=true`, `hermesEnabled=true`)
 - `node scripts/test-api.mjs` → **161 passed, 0 failed** against the live server
 
 **You need:** JDK 17, Android SDK (`ANDROID_HOME`), Node 20+. `build-apk.sh` checks all three and prints the exact fix if one is missing.
@@ -99,7 +100,7 @@ Remove `usesCleartextTraffic` from `mobile/app.json` for production (it exists o
 
 | Concern | Choice | Why |
 |---|---|---|
-| Client | Expo SDK 58 / RN 0.89 / React 19 + Hermes | genuine Android APK, native camera/storage/haptics |
+| Client | Expo SDK 58 / RN 0.88.2 / React 19.3 + Hermes + New Arch | genuine Android APK, native camera/storage/haptics |
 | State | hand-rolled context + `App.tsx` router | zero heavy nav deps → smaller APK, no version churn |
 | Auth | JWT + HMAC session table, `expo-secure-store` | token in the Android keystore-backed sandbox |
 | Storage | `node:sqlite` (built-in) | persistent, zero-native-dep, WAL |
