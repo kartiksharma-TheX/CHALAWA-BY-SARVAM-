@@ -1,0 +1,13 @@
+{
+  "name": "chitra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chitra — full-stack social photo/video app (API + Android client)",
+  "scripts": {
+    "server": "node server/src/index.js",
+    "test:api": "node scripts/test-api.mjs",
+    "mobile:install": "cd mobile && npm install",
+    "mobile:typecheck": "cd mobile && npx tsc --noEmit",
+    "apk": "bash scripts/build-apk.sh"
+  }
+}

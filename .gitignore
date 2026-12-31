@@ -24,3 +24,27 @@ Assets/AssetStoreTools*
 
 # TTS models: re-download with tools/voice/README.md
 voices/
+
+# Local Heretic installation and offline smoke-test artifacts
+heretic-env/
+tools/heretic/checkpoints/
+tools/heretic/_smoke_model/
+tools/heretic/_smoke_output/
+tools/heretic/_smoke_checkpoints/
+__pycache__/
+
+# --- Chitra (backend + Android client) ---
+chitra/node_modules/
+chitra/server/node_modules/
+chitra/mobile/node_modules/
+chitra/server/data/chitra.db
+chitra/server/data/chitra.db-shm
+chitra/server/data/chitra.db-wal
+chitra/server/data/uploads/*
+!chitra/server/data/uploads/seed_*.jpg
+chitra/mobile/android/
+chitra/mobile/ios/
+chitra/mobile/.expo/
+chitra/mobile/dist/
+chitra/dist/
+.expo/
