@@ -1,63 +1,194 @@
 name: Build Android APK
 
+# Phone-only path (APEX: WORLD TOUR): no local Unity needed. Runs Unity 6
+# (6000.3.30f1) on a GitHub-hosted runner via the official unityci editor image,
+# then uploads the installable APK as an artifact.
+# Requires: UNITY_EMAIL + UNITY_PASSWORD repo secrets (free Unity account, no 2FA).
 on:
   workflow_dispatch:
-    inputs:
-      development_build:
-        description: 'Development build (profiler, debug symbols)'
-        required: false
-        default: 'false'
-        type: boolean
+
+# One Unity Personal seat per account — serialize builds, never cancel mid-run.
+concurrency:
+  group: unity-android-seat
+  cancel-in-progress: false
 
 jobs:
-  android-build:
-    # Unity Personal has a single concurrent seat; serialize runs so we never double-book it.
-    concurrency:
-      group: unity-android-seat
-      cancel-in-progress: false
+  build:
+    name: Build APK (Unity 6000.3.30f1, Android ARM64)
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Disk cleanup
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-          df -h
-
-      - name: Preflight — licence secrets
-        run: |
-          if [ -z "${{ secrets.UNITY_EMAIL }}" ] || [ -z "${{ secrets.UNITY_PASSWORD }}" ]; then
-            echo "::error title=Missing Unity secrets::Set UNITY_EMAIL and UNITY_PASSWORD repo secrets (free Unity ID, no 2FA)."
-            exit 1
-          fi
-
-      - name: "Build APEX WORLD TOUR APK"
-        uses: game-ci/unity-builder@v6
+      - name: Preflight - license secrets present?
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          unityVersion: 6000.3.30f1
-          targetPlatform: Android
-          buildMethod: Apex.Editor.ApexEditorTools.BuildAndroidAPK
-          androidExportType: androidPackage
-          allowDirtyBuild: true
-          customParameters: -logFile ${{ github.workspace }}/unity-editor.log
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::UNITY_EMAIL / UNITY_PASSWORD secrets are not set. Repo: Settings -> Secrets and variables -> Actions -> New repository secret."
+            exit 1
+          fi
+          echo "License secrets found."
 
-      - name: Capture Unity editor log on failure
-        if: failure()
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # The Android editor image is ~9 GB (~25 GB unpacked); the runner only has
+      # ~14 GB free by default. Clean everything we can.
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: true
+          large-packages: true
+          android: true
+          dotnet: true
+          haskell: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: ApexLibrary-android-v1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+
+      # Raw docker instead of unity-builder: full control of -logFile (job logs
+      # are unreachable from our sandbox, so the log must land in the workspace)
+      # and of the exit code. Failure handler below turns the log into
+      # ::error:: annotations, which are readable via the GitHub API.
+      - name: Build APK
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          IMG=unityci/editor:ubuntu-6000.3.30f1-android-4.0.0
+          echo "Pulling $IMG ..."
+          PULL_OK=1
+          for i in 1 2 3; do
+            if docker pull "$IMG" > pull.log 2>&1; then PULL_OK=0; break; fi
+            echo "pull attempt $i failed: $(tail -1 pull.log)"
+            sleep $((i * 30))
+          done
+          if [ "$PULL_OK" -ne 0 ]; then
+            echo "::error::docker pull failed after 3 attempts:"
+            tail -8 pull.log | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::pull: /'
+            exit 1
+          fi
+          echo "::notice::checkpoint: docker run starting"
+          set +e
+          : > build-heartbeat.log
+          docker run --rm -v "$PWD":/project -w /project \
+            -e UNITY_EMAIL -e UNITY_PASSWORD \
+            "$IMG" bash -c '
+              set -u
+              CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+              if [ ! -x "$CLIENT" ]; then
+                CLIENT=$(find / -name Unity.Licensing.Client -type f 2>/dev/null | head -1 || true)
+              fi
+              echo "licensing-client=$CLIENT"
+              [ -n "$CLIENT" ] || exit 196
+              trap "\"$CLIENT\" --return-ulf >/dev/null 2>&1 || true" EXIT
+              ACT=/project/licensing-activate.log
+              ACT_OK=1
+              for i in 1 2 3 4 5; do
+                "$CLIENT" --activate-all --include-personal \
+                  --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" > "$ACT" 2>&1
+                RC=$?
+                if [ "$RC" -eq 0 ] && ! grep -qiE "No seat available|No license activation found for this computer" "$ACT"; then
+                  ACT_OK=0
+                  echo "activation OK on attempt $i"
+                  break
+                fi
+                echo "activation attempt $i failed (rc=$RC): $(tail -1 "$ACT")"
+                sleep $((i * 5))
+              done
+              if [ "$ACT_OK" -ne 0 ]; then
+                echo "ACTIVATION_FAILED - seat not acquired (2FA? wrong password? seat busy?)"
+                exit 197
+              fi
+              grep -E "Seat ID|Status:" "$ACT" | tail -4
+              unity-editor -batchmode -nographics -quit \
+                -buildTarget android \
+                -projectPath /project \
+                -executeMethod Apex.Editor.ApexEditorTools.BuildAndroidAPK \
+                -logFile /project/Build-ci.log
+            ' > docker-out.log 2> docker-err.log &
+          DPID=$!
+          HB=0
+          while kill -0 "$DPID" 2>/dev/null; do
+            sleep 60
+            HB=$((HB + 60))
+            {
+              printf '%s +%dmin | ' "$(date -u +%H:%M:%S)" $((HB / 60))
+              tail -c 200 Build-ci.log 2>/dev/null | tr '\n' ' '
+              printf '\n'
+            } >> build-heartbeat.log
+            case $HB in
+              1800|3600|5400|7200|10800)
+                echo "::notice::build alive $((HB / 60))min"
+                ;;
+            esac
+          done
+          wait "$DPID"
+          RC=$?
+          set -e
+          echo "::notice::checkpoint: docker run rc=$RC"
+          head -5 docker-out.log 2>/dev/null | sed 's/^/::notice::out: /' || true
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::docker run failed (rc=$RC). Container stderr tail:"
+            tail -8 docker-err.log 2>/dev/null | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::err: /' || true
+            tail -8 docker-out.log 2>/dev/null | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::out: /' || true
+          fi
+          if [ -f Build-ci.log ]; then echo "Build-ci.log lines: $(wc -l < Build-ci.log)"; fi
+          exit $RC
+
+      # Job logs are unreachable from our sandbox — turn the Unity log into
+      # check-run annotations, which the GitHub API exposes.
+      - name: Surface failure as annotations
+        if: failure() || cancelled()
+        run: |
+          if [ -f build-heartbeat.log ]; then
+            echo "::error::heartbeat (last 6):"
+            tail -6 build-heartbeat.log | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::hb: /'
+          fi
+          if [ -f Build-ci.log ]; then
+            echo "::error::Build-ci.log ($(wc -l < Build-ci.log) lines); error-CS count: $(grep -c 'error CS' Build-ci.log || true)"
+            grep "error CS" Build-ci.log | sort -u | head -10 | sed 's/^/::error::E: /' || true
+            grep "Script Compilation Error for" Build-ci.log | tail -5 | sed 's/^/::error::ASM: /' || true
+            grep -nE "Building Player|IL2CPP|BuildReport|Exiting batchmode|Unhandled|Aborting|SwitchActiveBuildTarget" Build-ci.log | tail -8 | tr '\n' '|' | cut -c1-1400 | sed 's/^/::error::phases: /' || true
+            grep -iE "license|activation|seat" Build-ci.log | head -6 | sed 's/^/::error::lic: /' || true
+            tail -25 Build-ci.log | tr -cd '\11\12\15\40-\176' | tr '\n' '|' | cut -c1-3000 | sed 's/^/::error::log-tail: /'
+          else
+            echo "::error::No Build-ci.log produced. Activation log:"
+            tail -15 licensing-activate.log 2>/dev/null | tr '\n' '|' | cut -c1-2000 | sed 's/^/::error::act: /' || true
+          fi
+
+      - name: Upload diagnostics
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: unity-editor-log-${{ github.run_number }}
+          name: apex-build-diagnostics-${{ github.run_number }}
           path: |
-            unity-editor.log
+            Build-ci.log
+            licensing-activate.log
+            docker-out.log
+            docker-err.log
+            pull.log
+            build-heartbeat.log
+          if-no-files-found: ignore
           retention-days: 3
-          if-no-files-found: warn
+
+      - name: Save Unity Library cache (non-success runs)
+        if: failure() || cancelled()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: Library
+          key: ApexLibrary-android-v1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: apex-world-tour-apk-${{ github.run_number }}
-          path: ${{ github.workspace }}/**/*.apk
+          path: builds/*.apk
+          if-no-files-found: error
           retention-days: 14
-          if-no-files-found: warn
