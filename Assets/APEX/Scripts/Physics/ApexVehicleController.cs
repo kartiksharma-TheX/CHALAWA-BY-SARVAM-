@@ -193,8 +193,8 @@ namespace Apex.Physics
         private bool RaycastWheels()
         {
             Vector3 origin = transform.position + Vector3.up * 0.25f;
-            if (!Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 1.0f,
-                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            if (!UnityEngine.Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 1.0f,
+                    UnityEngine.Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 return false;
             return true;
         }
@@ -220,7 +220,7 @@ namespace Apex.Physics
             {
                 if (wheel == null) continue;
                 wheel.Rotate(Vector3.right, spin, Space.Self);
-                if (Physics.Raycast(wheel.position + Vector3.up * 0.3f, Vector3.down, out RaycastHit hit, 0.6f))
+                if (UnityEngine.Physics.Raycast(wheel.position + Vector3.up * 0.3f, Vector3.down, out RaycastHit hit, 0.6f))
                 {
                     Vector3 lp = wheel.localPosition;
                     wheel.localPosition = new Vector3(lp.x, wheel.parent.InverseTransformPoint(hit.point + Vector3.up * wheelRadius).y, lp.z);

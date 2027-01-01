@@ -1,1 +1,1 @@
-{"name":"APEX.Audio","rootNamespace":"Apex","references":["APEX.Core"],"includePlatforms":[],"excludePlatforms":[],"allowUnsafeCode":false,"autoReferenced":true}
+{"name":"APEX.Audio","rootNamespace":"Apex","references":["APEX.Core","APEX.Progression"],"includePlatforms":[],"excludePlatforms":[],"allowUnsafeCode":false,"autoReferenced":true}
