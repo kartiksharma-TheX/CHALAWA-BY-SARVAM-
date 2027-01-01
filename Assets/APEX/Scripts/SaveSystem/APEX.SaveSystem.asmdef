@@ -1,1 +1,1 @@
-{"name":"APEX.SaveSystem","rootNamespace":"Apex","references":["APEX.Core"],"includePlatforms":[],"excludePlatforms":[],"allowUnsafeCode":false,"autoReferenced":true}
+{"name":"APEX.SaveSystem","rootNamespace":"Apex","references":["APEX.Core","APEX.Progression"],"includePlatforms":[],"excludePlatforms":[],"allowUnsafeCode":false,"autoReferenced":true}

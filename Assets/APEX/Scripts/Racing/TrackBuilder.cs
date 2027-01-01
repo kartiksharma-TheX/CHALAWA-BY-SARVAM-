@@ -163,8 +163,8 @@ namespace Apex.Racing
             var root = new GameObject("Barriers");
             var matL = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
             matL.color = new Color(0.75f, 0.75f, 0.78f);
-            matL.metallic = 0.6f;
-            matL.smoothness = 0.35f;
+            matL.SetFloat("_Metallic", 0.6f);
+            matL.SetFloat("_Smoothness", 0.35f);
 
             const int segments = 200;
             for (int i = 0; i < segments; i++)
@@ -209,7 +209,9 @@ namespace Apex.Racing
             beam.transform.position = p0 + Vector3.up * 5.6f;
             beam.transform.rotation = Quaternion.LookRotation(tangent, Vector3.up);
             beam.transform.localScale = new Vector3(def.barrierOffset * 2f + 1f, 0.7f, 0.7f);
-            var beamMat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard")) { color = new Color(0.9f, 0.15f, 0.12f), emissive = new Color(0.9f, 0.12f, 0.1f), emissiveIntensity = 1.6f };
+            var beamMat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard")) { color = new Color(0.9f, 0.15f, 0.12f) };
+            beamMat.EnableKeyword("_EMISSION");
+            beamMat.SetColor("_EmissionColor", new Color(0.9f, 0.12f, 0.1f) * 1.6f);
             beam.GetComponent<Renderer>().sharedMaterial = beamMat;
         }
 
