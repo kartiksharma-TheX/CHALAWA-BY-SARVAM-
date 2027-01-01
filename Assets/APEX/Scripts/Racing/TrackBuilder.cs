@@ -130,6 +130,8 @@ namespace Apex.Racing
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             mf.sharedMesh = mesh;
+            var collider = go.AddComponent<MeshCollider>();
+            collider.sharedMesh = mesh; // drivable surface — without this cars fall through elevated sections
 
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
             mat.color = def.roadTint;
