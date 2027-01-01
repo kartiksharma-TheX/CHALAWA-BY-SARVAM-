@@ -1,0 +1,31 @@
+name: CI (no Unity)
+
+on:
+  push:
+    branches: [main, 'arena/**']
+  pull_request:
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python gates
+        run: python3 tools/ci/check_project.py
+
+      - name: asmdef references resolve
+        run: python3 tools/ci/check_asmdefs.py
+
+      - name: Audio pack present and sized
+        run: python3 tools/ci/check_audio.py
+
+  data-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Vehicle/rival/track catalog integrity (static parse)
+        run: python3 tools/ci/check_catalogs.py

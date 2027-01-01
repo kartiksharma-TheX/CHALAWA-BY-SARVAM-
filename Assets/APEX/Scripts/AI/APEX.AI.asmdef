@@ -1,0 +1,1 @@
+{"name":"APEX.AI","rootNamespace":"Apex","references":["APEX.Core","APEX.Vehicles","APEX.Physics","APEX.Racing"],"includePlatforms":[],"excludePlatforms":[],"allowUnsafeCode":false,"autoReferenced":true}

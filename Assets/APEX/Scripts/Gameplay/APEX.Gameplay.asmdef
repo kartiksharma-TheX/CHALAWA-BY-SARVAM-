@@ -1,0 +1,1 @@
+{"name":"APEX.Gameplay","rootNamespace":"Apex.Gameplay","references":["APEX.Core","APEX.Vehicles","APEX.Physics","APEX.Racing","APEX.AI","APEX.Garage","APEX.Progression","APEX.SaveSystem","APEX.UI","APEX.Camera","APEX.Mobile","APEX.Audio"],"includePlatforms":[],"excludePlatforms":[],"allowUnsafeCode":false,"autoReferenced":true}

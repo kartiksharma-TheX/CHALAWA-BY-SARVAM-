@@ -1,0 +1,9 @@
+# Apex Interactive — Proprietary License
+
+Copyright © 2027 Apex Interactive. All rights reserved.
+
+This repository and all content within (code, generated audio, art direction, data) are the proprietary property of Apex Interactive. Unauthorized copying, distribution, reverse engineering, modification or creation of derivative works is prohibited without explicit written permission.
+
+Unity® and the Unity Editor are trademarks of Unity Technologies and are used under the Unity Companion License; they are not distributed in this repository except where the Unity package manager downloads them at build time on the user's machine or CI seat.
+
+Generated assets (audio) were created by the project's own tooling and are original works of Apex Interactive.

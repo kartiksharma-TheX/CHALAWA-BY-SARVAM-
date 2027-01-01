@@ -1,0 +1,169 @@
+using System;
+using System.IO;
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+
+namespace Apex.Editor
+{
+    /// <summary>
+    /// Editor tooling: one-click scenes, URP asset creation and the CI build entry point.
+    /// The UNITY_EMAIL/UNITY_PASSWORD secrets on the repo drive the Android APK build
+    /// via game-ci; this file provides the BuildMethod it calls.
+    /// </summary>
+    public static class ApexEditorTools
+    {
+        #region Scenes
+
+        [MenuItem("Tools/APEX/1 Build Scenes", false, 10)]
+        public static void BuildScenes()
+        {
+            Directory.CreateDirectory("Assets/APEX/Scenes");
+            BuildScene("Assets/APEX/Scenes/Bootstrap.unity", "Bootstrap",
+                root => { root.AddComponent<Apex.Gameplay.ApexBootstrap>(); });
+            BuildScene("Assets/APEX/Scenes/MainMenu.unity", "MainMenu",
+                root => { root.AddComponent<Apex.Gameplay.MenuBootstrap>(); });
+            BuildScene("Assets/APEX/Scenes/Race.unity", "Race",
+                root => { root.AddComponent<Apex.Gameplay.ApexRaceCoordinator>(); });
+
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene("Assets/APEX/Scenes/Bootstrap.unity", true),
+                new EditorBuildSettingsScene("Assets/APEX/Scenes/MainMenu.unity", true),
+                new EditorBuildSettingsScene("Assets/APEX/Scenes/Race.unity", true),
+            };
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[APEX] Scenes built and registered in EditorBuildSettings.");
+        }
+
+        private static void BuildScene(string path, string rootName, Action<GameObject> configure)
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var root = new GameObject(rootName);
+            configure(root);
+            EditorSceneManager.SaveScene(scene, path);
+            Debug.Log($"[APEX] Scene saved: {path}");
+        }
+
+        #endregion
+
+        #region URP assets
+
+        [MenuItem("Tools/APEX/2 Create URP Assets", false, 20)]
+        public static void CreateUrpAssets()
+        {
+            const string dir = "Assets/APEX/Settings/URP";
+            Directory.CreateDirectory(dir);
+
+            // Renderer data first (must exist before the pipeline asset).
+            var rendererData = UnityEngine.Rendering.Universal.UniversalRendererData.CreateInstance<UnityEngine.Rendering.Universal.UniversalRendererData>();
+            rendererData.name = "ApexRenderer";
+            AssetDatabase.CreateAsset(rendererData, dir + "/ApexRenderer.asset");
+
+            var urpAsset = UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset.CreateInstance<UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset>();
+            urpAsset.name = "ApexURP";
+            try
+            {
+                var so = new SerializedObject(urpAsset);
+                so.FindProperty("m_RendererData").objectReferenceValue = rendererData;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[APEX] Could not bind renderer data automatically ({ex.Message}). Assign ApexRenderer to ApexURP manually in the Inspector.");
+            }
+            AssetDatabase.CreateAsset(urpAsset, dir + "/ApexURP.asset");
+            AssetDatabase.SaveAssets();
+
+            GraphicsSettings.defaultRenderPipeline = urpAsset;
+            QualitySettings.renderPipeline = urpAsset;
+            Debug.Log("[APEX] URP asset created and assigned to Graphics/Quality settings.");
+        }
+
+        #endregion
+
+        #region Data validation (also runnable headless)
+
+        [MenuItem("Tools/APEX/3 Validate Game Data", false, 30)]
+        public static void ValidateGameData()
+        {
+            int errors = 0;
+            void Check(bool condition, string message)
+            {
+                if (condition) Debug.Log($"[APEX VALIDATE] PASS — {message}");
+                else { Debug.LogError($"[APEX VALIDATE] FAIL — {message}"); errors++; }
+            }
+
+            Check(Vehicles.VehicleCatalog.All.Count >= 5, $"vehicle roster >= 5 (found {Vehicles.VehicleCatalog.All.Count})");
+            Check(AI.RivalCatalog.All.Count == 9, $"9 rival personalities (found {AI.RivalCatalog.All.Count})");
+            Check(Racing.TrackCatalog.All.Count == 8, $"8 track definitions (found {Racing.TrackCatalog.All.Count})");
+            foreach (var track in Racing.TrackCatalog.All)
+            {
+                var spline = new Racing.RacingSpline(track.controlPoints);
+                Check(spline.Length > 800f, $"{track.displayName} spline is race-scale ({spline.Length:0} m)");
+                Check(track.controlPoints.Length >= 8, $"{track.displayName} has >= 8 control points");
+            }
+            Check(Enum.GetValues(typeof(Racing.RaceMode)).Length == 13, "13 race modes registered");
+
+            if (errors > 0) throw new InvalidOperationException($"[APEX] Data validation failed with {errors} error(s).");
+            Debug.Log("[APEX] Data validation finished — all checks passed.");
+        }
+
+        #endregion
+
+        #region Android APK build (called by CI)
+
+        /// <summary>Build entry point for game-ci/unity-builder (BuildMethod).</summary>
+        public static void BuildAndroidAPK()
+        {
+            BuildScenes();
+            CreateUrpAssets();
+
+            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+
+            PlayerSettings.applicationIdentifier = "com.apex.worldtour";
+            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.Android.bundleVersionCode = int.Parse(Environment.GetEnvironmentVariable("GITHUB_RUN_NUMBER") ?? "1");
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+            PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel35;
+            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+            string keystore = Environment.GetEnvironmentVariable("ANDROID_KEYSTORE_PATH");
+            if (!string.IsNullOrEmpty(keystore) && File.Exists(keystore))
+            {
+                PlayerSettings.Android.keystoreName = keystore;
+                PlayerSettings.Android.keyaliasName = Environment.GetEnvironmentVariable("ANDROID_KEYALIAS_NAME") ?? string.Empty;
+                PlayerSettings.Android.keystorePass = Environment.GetEnvironmentVariable("ANDROID_KEYSTORE_PASS") ?? string.Empty;
+                PlayerSettings.Android.keyaliasPass = Environment.GetEnvironmentVariable("ANDROID_KEYALIAS_PASS") ?? string.Empty;
+            }
+            // No keystore -> Unity signs with the default debug keystore (fine for sideloading).
+
+            var outDir = Path.Combine(Directory.GetCurrentDirectory(), "builds");
+            Directory.CreateDirectory(outDir);
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[]
+                {
+                    "Assets/APEX/Scenes/Bootstrap.unity",
+                    "Assets/APEX/Scenes/MainMenu.unity",
+                    "Assets/APEX/Scenes/Race.unity",
+                },
+                target = BuildTarget.Android,
+                targetGroup = BuildTargetGroup.Android,
+                options = BuildOptions.None,
+                locationPathName = Path.Combine(outDir, "apex-world-tour.apk"),
+            };
+
+            var report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                throw new InvalidOperationException($"[APEX] Android build failed: {report.summary.result} ({report.summary.totalErrors} errors)");
+            Debug.Log($"[APEX] Android APK built at {options.locationPathName}");
+        }
+
+        #endregion
+    }
+}

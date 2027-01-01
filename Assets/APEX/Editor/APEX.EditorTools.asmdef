@@ -1,0 +1,1 @@
+{"name":"APEX.EditorTools","rootNamespace":"Apex.Editor","references":["APEX.Core","APEX.Vehicles","APEX.Racing","APEX.UI","APEX.Gameplay"],"includePlatforms":["Editor"],"excludePlatforms":[],"allowUnsafeCode":false,"autoReferenced":false}

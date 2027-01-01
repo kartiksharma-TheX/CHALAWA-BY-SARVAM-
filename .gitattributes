@@ -1,0 +1,10 @@
+# Unity YAML as text
+*.unity text
+*.asset text merge=unityyamlmerge
+*.prefab text merge=unityyamlmerge
+*.mat text
+*.controller text
+*.asmdef text
+*.meta text
+*.cs text
+*.md text

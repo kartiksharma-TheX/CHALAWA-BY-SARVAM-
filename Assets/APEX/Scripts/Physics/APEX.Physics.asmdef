@@ -1,0 +1,1 @@
+{"name":"APEX.Physics","rootNamespace":"Apex","references":["APEX.Core","APEX.Vehicles"],"includePlatforms":[],"excludePlatforms":[],"allowUnsafeCode":false,"autoReferenced":true}
