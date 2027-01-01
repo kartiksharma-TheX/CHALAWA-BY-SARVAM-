@@ -36,3 +36,6 @@ Thumbs.db
 UserSettings/
 *.keystore
 *.jks
+
+__pycache__/
+*.pyc
