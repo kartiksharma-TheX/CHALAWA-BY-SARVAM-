@@ -42,6 +42,7 @@ jobs:
           buildMethod: Apex.Editor.ApexEditorTools.BuildAndroidAPK
           androidExportType: androidPackage
           allowDirtyBuild: true
+          customParameters: -logFile ${{ github.workspace }}/unity-editor.log
 
       - name: Capture Unity editor log on failure
         if: failure()
@@ -49,11 +50,7 @@ jobs:
         with:
           name: unity-editor-log-${{ github.run_number }}
           path: |
-            ~/.config/unity3d/Editor.log
-            /root/.config/unity3d/Editor.log
-            /home/unityuser/.config/unity3d/Editor.log
-            Library/Logs/Editor.log
-            **/Editor.log
+            unity-editor.log
           retention-days: 3
           if-no-files-found: warn
 
