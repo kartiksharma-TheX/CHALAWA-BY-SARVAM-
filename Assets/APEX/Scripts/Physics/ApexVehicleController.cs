@@ -56,7 +56,7 @@ namespace Apex.Physics
         public bool IsDrifting => _drifting;
         public float Damage01 => damage;
         public NitroSystem Nitro => _nitro;
-        public float SpeedKmh => _rb != null ? _rb.velocity.magnitude * 3.6f : 0f;
+        public float SpeedKmh => _rb != null ? _rb.linearVelocity.magnitude * 3.6f : 0f;
         public bool Grounded { get; private set; } = true;
 
         public event Action<bool> GroundedChanged;
@@ -98,7 +98,7 @@ namespace Apex.Physics
             if (_input == null) _input = new KeyboardVehicleInput();
             float dt = Time.fixedDeltaTime;
 
-            Vector3 vel = _rb.velocity;
+            Vector3 vel = _rb.linearVelocity;
             Vector3 forward = transform.forward;
             Vector3 right = transform.right;
             float forwardSpeed = Vector3.Dot(vel, forward);
@@ -168,7 +168,7 @@ namespace Apex.Physics
             localVel.x -= lateralCorrection;
             // Longitudinal resistance to sliding in a drift (keeps speed).
             Vector3 newVel = transform.TransformDirection(localVel) + velChange;
-            _rb.velocity = new Vector3(newVel.x, vel.y + (Grounded ? 0f : 0f), newVel.z);
+            _rb.linearVelocity = new Vector3(newVel.x, vel.y + (Grounded ? 0f : 0f), newVel.z);
 
             // ---- Suspension visual + body roll/pitch ----
             UpdateBodyAids(accel, dt);

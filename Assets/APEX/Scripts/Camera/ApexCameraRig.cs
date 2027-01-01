@@ -88,7 +88,7 @@ namespace Apex.CameraRig
         {
             var rb = target.GetComponent<Rigidbody>();
             if (rb == null) return 0f;
-            return Mathf.Clamp01(rb.velocity.magnitude * 3.6f / 340f);
+            return Mathf.Clamp01(rb.linearVelocity.magnitude * 3.6f / 340f);
         }
 
         private void ApplyFov(float targetFov)
