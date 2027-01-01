@@ -117,6 +117,12 @@ jobs:
           while kill -0 "$DPID" 2>/dev/null; do
             sleep 60
             HB=$((HB + 60))
+            SZ=$(stat -c%s Build-ci.log 2>/dev/null || echo 0)
+            if [ "$SZ" -gt 4294967296 ]; then
+              echo "::error::Build-ci.log exceeded 4GB (log flood). Killing docker run."
+              kill "$DPID" 2>/dev/null || true
+              break
+            fi
             {
               printf '%s +%dmin | ' "$(date -u +%H:%M:%S)" $((HB / 60))
               tail -c 200 Build-ci.log 2>/dev/null | tr '\n' ' '
@@ -154,7 +160,8 @@ jobs:
             echo "::error::Build-ci.log ($(wc -l < Build-ci.log) lines); error-CS count: $(grep -c 'error CS' Build-ci.log || true)"
             grep "error CS" Build-ci.log | sort -u | head -40 | sed 's/^/::error::E: /' || true
             grep "Script Compilation Error for" Build-ci.log | tail -5 | sed 's/^/::error::ASM: /' || true
-            grep -nE "Building Player|IL2CPP|BuildReport|Exiting batchmode|Unhandled|Aborting|SwitchActiveBuildTarget" Build-ci.log | tail -8 | tr '\n' '|' | cut -c1-1400 | sed 's/^/::error::phases: /' || true
+            grep -m4 -nE "Rendering Configuration|Begin Mono\.Managed|IL2CPP|Unhandled|Aborting|BuildReport|Shader preprocessor|renderer" Build-ci.log | sed 's/^/::error::first: /' || true
+            grep -icE "error|exception" Build-ci.log | sed 's/^/::error::grep-error-lines: /' || true
             grep -iE "license|activation|seat" Build-ci.log | head -6 | sed 's/^/::error::lic: /' || true
             tail -25 Build-ci.log | tr -cd '\11\12\15\40-\176' | tr '\n' '|' | cut -c1-3000 | sed 's/^/::error::log-tail: /'
           else

@@ -67,9 +67,24 @@ namespace Apex.Editor
             urpAsset.name = "ApexURP";
             try
             {
+                // URP 12+: the pipeline asset stores a LIST of renderer data plus a default index.
                 var so = new SerializedObject(urpAsset);
-                so.FindProperty("m_RendererData").objectReferenceValue = rendererData;
-                so.ApplyModifiedPropertiesWithoutUndo();
+                var list = so.FindProperty("m_RendererDataList");
+                if (list != null && list.isArray)
+                {
+                    list.ClearArray();
+                    list.InsertArrayElementAtIndex(0);
+                    list.GetArrayElementAtIndex(0).objectReferenceValue = rendererData;
+                    var idx = so.FindProperty("m_DefaultRendererIndex");
+                    if (idx != null) idx.intValue = 0;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+                else
+                {
+                    var single = so.FindProperty("m_RendererData");
+                    if (single != null) { single.objectReferenceValue = rendererData; so.ApplyModifiedPropertiesWithoutUndo(); }
+                    else Debug.LogWarning("[APEX] No renderer-data property found on UniversalRenderPipelineAsset; assign ApexRenderer manually.");
+                }
             }
             catch (Exception ex)
             {
