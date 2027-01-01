@@ -45,8 +45,8 @@ namespace Apex.UI
             StatBar(lpanel, "BRAKING", tuned.braking / 1.35f, tuned.braking.ToString("0.00"), ref y);
             StatBar(lpanel, "GRIP", tuned.grip / 1.3f, tuned.grip.ToString("0.00"), ref y);
             StatBar(lpanel, "NITRO POWER", tuned.nitroPower / 1.4f, tuned.nitroPower.ToString("0.00"), ref y);
-            float tune = UpgradeSystem.TuneRating(tuned);
-            var tuneTxt = lpanel.AddText("TuneRating", $"TUNE RATING  {tune:0}", 34, TextAnchor.MiddleCenter, new Color(0.95f, 0.55f, 0.15f), FontStyle.Bold);
+            float tuneRating = UpgradeSystem.TuneRating(tuned);
+            var tuneTxt = lpanel.AddText("TuneRating", $"TUNE RATING  {tuneRating:0}", 34, TextAnchor.MiddleCenter, new Color(0.95f, 0.55f, 0.15f), FontStyle.Bold);
             Anchor(lpanel, (RectTransform)tuneTxt.transform, new Vector2(0.5f, y - 0.02f), Vector2.zero, new Vector2(540f, 48f));
 
             if (progression != null && def != null && !progression.IsOwned(def.id))
