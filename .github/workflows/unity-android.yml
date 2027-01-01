@@ -152,7 +152,7 @@ jobs:
           fi
           if [ -f Build-ci.log ]; then
             echo "::error::Build-ci.log ($(wc -l < Build-ci.log) lines); error-CS count: $(grep -c 'error CS' Build-ci.log || true)"
-            grep "error CS" Build-ci.log | sort -u | head -10 | sed 's/^/::error::E: /' || true
+            grep "error CS" Build-ci.log | sort -u | head -40 | sed 's/^/::error::E: /' || true
             grep "Script Compilation Error for" Build-ci.log | tail -5 | sed 's/^/::error::ASM: /' || true
             grep -nE "Building Player|IL2CPP|BuildReport|Exiting batchmode|Unhandled|Aborting|SwitchActiveBuildTarget" Build-ci.log | tail -8 | tr '\n' '|' | cut -c1-1400 | sed 's/^/::error::phases: /' || true
             grep -iE "license|activation|seat" Build-ci.log | head -6 | sed 's/^/::error::lic: /' || true
