@@ -40,7 +40,7 @@ jobs:
           unityVersion: 6000.3.30f1
           targetPlatform: Android
           buildMethod: Apex.Editor.ApexEditorTools.BuildAndroidAPK
-          androidAppBundle: false
+          androidExportType: androidPackage
           allowDirtyBuild: true
 
       - name: Upload APK artifact
