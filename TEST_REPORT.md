@@ -2,6 +2,12 @@
 
 **Rule: this document reports only what actually ran.** Every entry states its environment. "Static" = cannot detect runtime/compile errors; "CI" = runs on GitHub-hosted runners; "Editor" = requires Unity (none of the editor-marked rows have executed yet in the current environment).
 
+## 2027-01-01 — CI executed on branch (GitHub Actions)
+
+| Run | Workflow | Result |
+|---|---|---|
+| 53141890677 | CI (no Unity) | **SUCCESS** — docs, version pins, asmdef closure, catalog integrity, audio pack |
+
 ## 2027-01-01 — Static & structural gates (executed locally)
 
 | # | Test | Method | Result |

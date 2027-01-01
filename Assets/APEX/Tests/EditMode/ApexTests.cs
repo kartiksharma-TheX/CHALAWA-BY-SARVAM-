@@ -152,7 +152,12 @@ namespace Apex.Tests
         public void EventCatalog_EveryTrackOffersThirteenModes()
         {
             foreach (var track in TrackCatalog.All)
-                Assert.AreEqual(13, EventCatalog.ForMap(track.id).Count(), $"{track.displayName} missing modes");
+            {
+                int expected = track.id == "tokyo-neon" ? 14 : 13; // tokyo-neon adds the story Final Boss
+                Assert.AreEqual(expected, EventCatalog.ForMap(track.id).Count, $"{track.displayName} missing modes");
+                var modes = EventCatalog.ForMap(track.id).Select(e => e.Mode).Distinct().Count();
+                Assert.AreEqual(13, modes, $"{track.displayName} mode coverage");
+            }
         }
 
         [Test]
