@@ -369,7 +369,8 @@ namespace Apex.Gameplay
         private void ShowPauseMenu()
         {
             Time.timeScale = 0f;
-            var pause = RaceScreens.BuildPauseMenu(_ui,
+            GameObject pause = null;
+            pause = RaceScreens.BuildPauseMenu(_ui,
                 onResume: () => { Time.timeScale = 1f; TeardownOverlay(pause); },
                 onRestart: () => { Time.timeScale = 1f; SceneManager.LoadScene("Race"); },
                 onQuitToMenu: () => { Time.timeScale = 1f; SceneManager.LoadScene("MainMenu"); });
