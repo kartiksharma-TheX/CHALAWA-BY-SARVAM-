@@ -43,6 +43,20 @@ jobs:
           androidExportType: androidPackage
           allowDirtyBuild: true
 
+      - name: Capture Unity editor log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-editor-log-${{ github.run_number }}
+          path: |
+            ~/.config/unity3d/Editor.log
+            /root/.config/unity3d/Editor.log
+            /home/unityuser/.config/unity3d/Editor.log
+            Library/Logs/Editor.log
+            **/Editor.log
+          retention-days: 3
+          if-no-files-found: warn
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
