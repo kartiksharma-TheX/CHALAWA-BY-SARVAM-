@@ -9,6 +9,8 @@ KNOWN_UNITY_REFS = {
     "Unity.InputSystem", "UnityEngine.TestRunner", "UnityEditor.TestRunner",
     "Unity.Addressables", "Unity.RenderPipelines.Universal.Runtime",
     "Unity.RenderPipelines.Core.Runtime",
+    # Built-in package assemblies (ship with Unity; not produced by Assets/).
+    "UnityEngine.UI",
 }
 
 asmdefs = {}

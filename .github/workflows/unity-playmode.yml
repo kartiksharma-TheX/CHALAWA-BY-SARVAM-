@@ -7,6 +7,18 @@ name: Unity PlayMode boot smoke test
 # XML plus whatever screenshot the test could capture.
 # Requires: UNITY_EMAIL + UNITY_PASSWORD repo secrets (same as the APK build).
 on:
+  # Runs automatically on this branch whenever game/CI inputs change, so we
+  # never need a device install to catch a boot regression. workflow_dispatch
+  # keeps it manually runnable once the workflow lands on the default branch
+  # (GitHub only registers dispatch triggers from the default branch).
+  push:
+    branches: [arena/e14fe368-chalawa-by-sarvam]
+    paths:
+      - 'Assets/APEX/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/unity-playmode.yml'
+      - 'tools/ci/**'
   workflow_dispatch:
 
 # One Unity Personal seat per account — serialize with the Android build.
@@ -142,6 +154,19 @@ jobs:
             echo "::error::testcase results:"
             grep -oE '<test-case[^>]*>' playmode-results.xml | head -10 | sed 's/^/::error::TC=/' || true
           fi
+
+      - name: Report smoke outcome
+        if: always()
+        run: |
+          if [ -f playmode-results.xml ]; then
+            echo "::notice::playmode results bytes: $(wc -c < playmode-results.xml)"
+            grep -oE '<test-suite[^>]*>' playmode-results.xml | head -3 | sed 's/^/::notice::TS=/' || true
+            grep -oE '<test-case[^>]*>' playmode-results.xml | head -10 | sed 's/^/::notice::TC=/' || true
+            grep -oE '<(failure|message)[^>]*>[^<]*</(failure|message)>' playmode-results.xml | head -5 | sed 's/^/::error::MSG=/' || true
+          else
+            echo "::error::playmode-results.xml missing — tests likely failed to launch (see failure annotations above)"
+          fi
+          grep -m5 "\[SMOKE\]" PlayMode-ci.log 2>/dev/null | sed 's/^/::notice::SMOKE=/' || true
 
       - name: Upload smoke artifacts
         if: always()
