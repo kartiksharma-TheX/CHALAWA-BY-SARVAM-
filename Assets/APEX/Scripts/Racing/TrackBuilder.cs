@@ -36,6 +36,8 @@ namespace Apex.Racing
             BuildGround(root.transform, def, spline);
             var road = BuildRoadMesh(def, spline);
             road.transform.SetParent(root.transform, false);
+            var decals = BuildRoadDecals(def, spline);
+            if (decals != null) decals.transform.SetParent(root.transform, false);
             var walls = BuildBarriers(def, spline);
             walls.transform.SetParent(root.transform, false);
             BuildStartGantry(def, spline, root.transform);
@@ -197,6 +199,141 @@ namespace Apex.Racing
             }
             mr.sharedMaterial = mat;
             return go;
+        }
+
+        /// <summary>
+        /// Scatters CC0 road-surface decals (ambientCG AsphaltDamage repair patches +
+        /// RoadLines019A worn yellow markings, all CC0) on the road ribbon. Cosmetic only:
+        /// no colliders, transparent URP materials, 4 cm above the road to avoid z-fighting.
+        /// Markings follow the road direction; repair patches are random rotations.
+        /// </summary>
+        private static GameObject BuildRoadDecals(TrackDefinition def, RacingSpline spline)
+        {
+            var patchTex = Resources.Load<Texture2D>("Decals/Decal_AsphaltPatch");
+            var patchNormal = Resources.Load<Texture2D>("Decals/Decal_AsphaltPatch_Normal");
+            var boxTex = Resources.Load<Texture2D>("Decals/Decal_MarkBox");
+            var arrowTex = Resources.Load<Texture2D>("Decals/Decal_MarkArrow");
+            var hatchTex = Resources.Load<Texture2D>("Decals/Decal_MarkHatch");
+            if (patchTex == null && boxTex == null && arrowTex == null && hatchTex == null) return null;
+
+            var root = new GameObject("RoadDecals");
+            var patchMat = patchTex != null ? MakeDecalMaterial(patchTex, patchNormal, new Color(1f, 1f, 1f, 0.92f)) : null;
+            var boxMat = boxTex != null ? MakeDecalMaterial(boxTex, null, new Color(1f, 1f, 1f, 0.5f)) : null;      // faded box junction
+            var arrowMat = arrowTex != null ? MakeDecalMaterial(arrowTex, null, new Color(1f, 1f, 1f, 0.55f)) : null; // lane-use arrow
+            var hatchMat = hatchTex != null ? MakeDecalMaterial(hatchTex, null, new Color(1f, 1f, 1f, 0.45f)) : null; // chevron hatch
+
+            var rng = new System.Random(def.id.GetHashCode() ^ 0x3f2c91);
+            float halfRoad = def.roadWidth * 0.5f;
+
+            void Place(Material mat, float t, float lateral, float size, float yaw, string name)
+            {
+                if (mat == null) return;
+                Vector3 center = spline.Sample(t);
+                Vector3 right = Vector3.Cross(Vector3.up, spline.Tangent(t).normalized).normalized;
+                Vector3 pos = center + right * lateral + Vector3.up * (center.y + 0.04f);
+                var go = new GameObject(name);
+                go.transform.SetParent(root.transform, false);
+                go.transform.position = pos;
+                go.transform.rotation = Quaternion.AngleAxis(yaw, Vector3.up) * Quaternion.Euler(-90f, 0f, 0f);
+                go.transform.localScale = new Vector3(size, size, 1f);
+                var mf = go.AddComponent<MeshFilter>();
+                var mr = go.AddComponent<MeshRenderer>();
+                mf.sharedMesh = QuadMesh();
+                mr.sharedMaterial = mat;
+            }
+
+            // Asphalt repair patches: spread evenly down the track with jitter.
+            const int patchCount = 18;
+            for (int i = 0; i < patchCount; i++)
+            {
+                float t = Mathf.Repeat((i + 0.5f) / patchCount + ((float)rng.NextDouble() - 0.5f) * 0.02f, 1f);
+                float lateral = ((float)rng.NextDouble() * 2f - 1f) * Mathf.Max(0.5f, halfRoad - 1.1f);
+                float size = 1.7f + (float)rng.NextDouble() * 2.2f;
+                Place(patchMat, t, lateral, size, (float)rng.NextDouble() * 360f, "DecalAsphaltPatch");
+            }
+
+            // Box junction crosshatch: 2 per lap near the start/finish area.
+            const int boxCount = 2;
+            for (int i = 0; i < boxCount; i++)
+            {
+                float t = Mathf.Repeat(0.035f + i * 0.5f + ((float)rng.NextDouble() - 0.5f) * 0.01f, 1f);
+                Vector3 tang = spline.Tangent(t).normalized;
+                float yaw = Mathf.Atan2(tang.x, tang.z) * Mathf.Rad2Deg + 180f;
+                Place(boxMat, t, 0f, Mathf.Min(def.roadWidth, 7.5f), yaw, "DecalMarkBox");
+            }
+
+            // Lane-use arrows: aligned with travel direction.
+            const int arrowCount = 6;
+            for (int i = 0; i < arrowCount; i++)
+            {
+                float t = Mathf.Repeat((i * 0.157f) + 0.09f + ((float)rng.NextDouble() - 0.5f) * 0.02f, 1f);
+                Vector3 tang = spline.Tangent(t).normalized;
+                float yaw = Mathf.Atan2(tang.x, tang.z) * Mathf.Rad2Deg + 180f;
+                float lateral = (i % 2 == 0 ? -1f : 1f) * (halfRoad - 1.6f);
+                Place(arrowMat, t, lateral, 2.2f, yaw, "DecalMarkArrow");
+            }
+
+            // Chevron hatch blocks: at the road edges, like painted shoulder warnings.
+            const int hatchCount = 8;
+            for (int i = 0; i < hatchCount; i++)
+            {
+                float t = Mathf.Repeat((i * 0.118f) + 0.045f + ((float)rng.NextDouble() - 0.5f) * 0.02f, 1f);
+                float lateral = (i % 2 == 0 ? -1f : 1f) * (halfRoad - 0.55f);
+                float size = 1.9f + (float)rng.NextDouble() * 0.9f;
+                Place(hatchMat, t, lateral, size, (float)rng.NextDouble() * 8f - 4f, "DecalMarkHatch");
+            }
+            return root;
+        }
+
+        private static Mesh _quadMesh;
+        private static Mesh QuadMesh()
+        {
+            if (_quadMesh != null) return _quadMesh;
+            var mesh = new Mesh { name = "ApexDecalQuad" };
+            mesh.SetVertices(new List<Vector3>
+            {
+                new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f),
+                new Vector3(-0.5f, 0.5f, 0f),  new Vector3(0.5f, 0.5f, 0f),
+            });
+            mesh.SetUVs(0, new List<Vector2> { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) });
+            mesh.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
+            mesh.RecalculateNormals();
+            _quadMesh = mesh;
+            return mesh;
+        }
+
+        private static Material MakeDecalMaterial(Texture2D tex, Texture2D normal, Color tint)
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var m = new Material(shader) { name = "ApexDecal_" + (tex != null ? tex.name : "missing") };
+            // URP Lit transparent configuration (alpha blend, no depth write).
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.DisableKeyword("_ALPHATEST_ON");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            m.SetOverrideTag("RenderType", "Transparent");
+            if (tex != null)
+            {
+                tex.wrapMode = TextureWrapMode.Clamp;
+                tex.anisoLevel = 4;
+                m.mainTexture = tex;
+                m.SetFloat("_Metallic", 0.0f);
+                m.SetFloat("_Smoothness", 0.35f);
+            }
+            m.color = tint;
+            if (normal != null)
+            {
+                normal.wrapMode = TextureWrapMode.Clamp;
+                normal.anisoLevel = 4;
+                m.EnableKeyword("_NORMALMAP");
+                m.SetTexture("_BumpMap", normal);
+                m.SetFloat("_BumpScale", 0.85f);
+            }
+            return m;
         }
 
         private static Texture2D GenerateAsphaltTexture()

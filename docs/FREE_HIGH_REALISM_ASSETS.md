@@ -11,6 +11,7 @@ names, badges or manufacturer trademarks anywhere in APEX.
 | APEX Concept One (213k-tri concept car) | CC-BY 4.0 | Khronos glTF-Sample-Assets `CarConcept` |
 | 6 CC0 racing cars (Bluehour S, Longnote GT, Broadside Muscle, Windshift RS, Quickstep Coupe, Skipjack Hatch) | CC0 1.0 | github.com/zuujis-cc0/free-game-assets-cars |
 | 2 HDRI skyboxes (SkyDay = DaySkyHDRI026A 2K, SkyEvening = EveningSkyHDRI017A 2K) | CC0 1.0 | ambientCG via zuujis-cc0 GitHub mirror (ambientcg-hdris-3 / -5) |
+| Road decals — repair patches + faded yellow box-junction / lane-arrow / shoulder-hatch (`Decals/*`) | CC0 1.0 | ambientCG via zuujis-cc0 GitHub mirror (ambientcg-decals / -decals-2) |
 | Road surface PBR (Asphalt033, 2K→1K) | CC0 | ambientCG / zuujis-cc0 GitHub mirror |
 | Carbon fibre weave (splitters/wings) | CC-BY 4.0 | BabylonJS/Assets |
 | 8 cinematic map plates + key art | AI-generated in-house | original |
@@ -24,6 +25,15 @@ names, badges or manufacturer trademarks anywhere in APEX.
 - Licence: CC0 — no attribution needed; listed in `CREDITS.md` + in-game credits anyway.
 - Honest note: these are stylised-but-proper 3D models (~22–24k tris, metal/rough PBR), **not
   photoscanned**. The Mint pack below remains the photoreal route for bigger visual upgrades.
+
+### Road decals in-game
+- `TrackBuilder.BuildRoadDecals` scatters ~34 cosmetic quads per track (18 asphalt repair
+  patches with normal map, 2 box-junction crosshatches, 6 lane-use arrows, 8 shoulder hatches).
+- Transparent URP/Lit materials (alpha blend, no depth write), 4 cm above the road surface,
+  aligned to the spline direction for markings (random rotation for patches).
+- Source sets: `ambientcg-decals` AsphaltDamage001 (1K), `ambientcg-decals-2` RoadLines019A
+  stencil sheet — cropped in-repo into Arrow / Box / Hatch sub-decals (see `Decals/*.png`).
+- Honest note: LaneCar bicycle stencil (RoadLines017) was dropped — out of place on a race circuit.
 
 ### HDRI skyboxes in-game
 - Per-map `Skybox/Panoramic` with `_Exposure` 1.0 (0.35 on night maps), `RenderSettings.ambientMode = Skybox`.
@@ -48,10 +58,11 @@ names, badges or manufacturer trademarks anywhere in APEX.
   `Accept: application/vnd.github.raw` (raw.githubusercontent.com is blocked).
   Its `free-game-assets-cars` pack ships six fully original, fictional, brand-free
   racing cars under **CC0 1.0** — all six are now wired in. It also mirrors
-  **ambientCG HDRIs** (`ambientcg-hdris-3/-5`, CC0): the 2K EXRs are in use as
-  skyboxes. An unintegrated **`ambientcg-models` repo (569 MB, CC0)** holds
-  photoscanned props/materials and is the next candidate for world dressing —
-  needs selective picking (it is large; tree listing works via `gh api .../git/trees/main?recursive=1`).
+  **ambientCG HDRIs** (`ambientcg-hdris-3/-5`, CC0 — in use as skyboxes) and
+  **ambientCG decals** (`ambientcg-decals` / `ambientcg-decals-2`, CC0 — in use as
+  road decals). `ambientcg-models` (569 MB, CC0) was inspected and **rejected**: it is
+  entirely food props (apples, breads, cakes, a tree stump) — nothing relevant to a
+  racing game, and 569 MB for groceries is not a good trade.
 - Sandbox egress recap (2027-01-02): `gh api` works; raw.githubusercontent.com, mint.gg CDN,
   polyhaven, ambientcg.com, jsdelivr are all blocked (http=000).
 

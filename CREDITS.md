@@ -48,6 +48,16 @@
   day sky for daylight maps (Italian Coast, Alpine Pass, Miami Coast, Dubai Desert, Hyperloop Grand),
   evening sky for night maps (Tokyo Neon, London Night, Industrial Night). Exposure 0.35 on night maps.
 
+**Road decals ("Decals/*") — ambientCG AsphaltDamage001 + RoadLines019A, CC0**
+- Author: ambientCG
+- License: **CC0 1.0 Universal (public domain)** — no attribution required, listed here anyway
+- Source: github.com/zuujis-cc0/ambientcg-decals / -decals-2 (1K-JPG sets)
+- Used for: worn asphalt repair-patch decals + faded yellow road markings
+  (box-junction crosshatch, lane-use arrow, shoulder hatch) scattered on the road ribbon.
+- Modifications by Apex Interactive: alpha-composited colour × opacity; RoadLines019A stencil
+  sheet cropped into individual markings (`tools/assets`, in-repo Python); normal map green
+  channel flipped DX → Unity (OpenGL) convention; marked transparent, no depth write.
+
 ## Original works
 
 - All vehicle models except the above (generated procedurally by `ApexMeshFactory`)
