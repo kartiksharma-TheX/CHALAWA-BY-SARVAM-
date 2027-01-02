@@ -15,11 +15,12 @@
 **Road surface ("RoadAsphalt*") — ambientCG Asphalt033**
 - Author: ambientCG (asphalt photos + PBR maps)
 - License: **CC0 1.0 Universal (public domain)** — no attribution required, listed here anyway
-- Source: ambientcg.com/a/Asphalt033 (via the zuujis-cc0 GitHub mirror, used directly from codeload tarball)
-- Modifications by Apex Interactive: 1024px downsize, composited worn lane
-  markings (solid edge lines, dashed double-yellow centre, wheel-track wear) into the
-  albedo; normal map stored linear and imported as a Unity Normal map
-  (FixTextureImports runs in the CI build).
+- Source: ambientcg.com/a/Asphalt033 (via the zuujis-cc0 GitHub mirror; now the **2K-JPG** set)
+- Modifications by Apex Interactive: 2K photoscanned Color + NormalGL rebuilt
+  (`tools/assets/make_road_albedo.py`): composited worn lane markings (solid white edge lines,
+  dashed double-yellow centre, wheel-track wear) into the albedo with a noise-erosion mask;
+  UnsharpMask to keep aggregate sparkle; normal map (OpenGL) stored linear as PNG and imported
+  as a Unity Normal map in the CI build (FixTextureImports).
 
 **Carbon fibre ("Textures/CarbonFiber/*") — BabylonJS Assets "ClearCoatShaderBall"**
 - Author: BabylonJS / Khronos Group community (Substance-generated PBR maps)
@@ -63,10 +64,10 @@
 sparse_grass, terrain_red_01, stadium_limestone_gravel_floor)**
 - Authors: Poly Haven (photogrammetric PBR materials)
 - License: **CC0 1.0 Universal (public domain)** — no attribution required, listed here anyway
-- Source: github.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-5 (1K)
+- Source: github.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-5 (now the **2K** diff+nor_gl sets)
 - Used for: the 8 map ground planes — sand (Dubai), snow (Alpine), dry grass (Miami),
   sparse grass (Italian Coast), red dirt (Industrial Night), limestone gravel (Hyperloop Grand);
-  Tokyo/London keep the dark urban flat ground. Normal maps stored linear, imported as Unity
+  Tokyo/London keep the dark urban flat ground. Normal maps (OpenGL) stored linear, imported as Unity
   Normal maps in the CI build. 64× repeat tiling.
 
 **Soundtrack ("Audio/Music/Menu/*, Audio/Music/Race/*") — Kevin MacLeod via FreePD, CC0**
