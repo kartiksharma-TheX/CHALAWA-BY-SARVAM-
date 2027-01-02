@@ -1,5 +1,4 @@
 using System.Collections;
-using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -61,18 +60,10 @@ namespace Apex.Tests
                 }
             }
 
-            // Let the menu build (and its first frame render logically) before shooting.
+            // Let the menu build (and its first frame render logically) before checking.
             if (reached) yield return new WaitForSecondsRealtime(2f);
-            try
-            {
-                var shotPath = Path.Combine(Application.dataPath, "..", "smoke_menu.png");
-                ScreenCapture.CaptureScreenshot(shotPath);
-                Debug.Log("[SMOKE] screenshot written: " + shotPath);
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogWarning("[SMOKE] screenshot not captured (headless): " + e.Message);
-            }
+            // No screenshot: the pruned built-in module list has no screencapture
+            // module, and headless (-nographics) captures would be blank anyway.
 
             Assert.IsNull(failBanner, "Bootstrap showed a hard-error banner instead of reaching the menu:\n" + failBanner);
             Assert.IsTrue(reached, $"Bootstrap did not reach MainMenu within {budgetSeconds}s — the loading-forever hang is present.");
