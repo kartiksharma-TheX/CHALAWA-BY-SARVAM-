@@ -25,6 +25,9 @@
 | Android APK build — run #16 (53167895971) | GitHub Actions | **FAILED** (exit 1): `CS0234 UnityEngine.Rendering.Universal` + `CS0103 AI` in `ApexEditorTools.cs` — `APEX.EditorTools` needed `APEX.AI` and `Unity.RenderPipelines.Universal.Runtime`. Fixed in `6f96187` |
 | Android APK build — run #17 (53169133097) | GitHub Actions | **FAILED — KILLED rc=137 after ~96 min**: 0 script errors; URP `UniversalRenderPipelineAsset` had no renderer bound (URP 12+ uses `m_RendererDataList`, our single-property write was a no-op) → pipeline error spammed every frame → 283M-line log → disk/memory SIGKILL. Fixed in `0fb191f` (bind via m_RendererDataList + m_DefaultRendererIndex; 4GB log cap; first-occurrence annotations) |
 | Android APK build — run #18 (53184598594) | GitHub Actions | **SUCCESS (~100 min)**: `apex-world-tour-apk-18` artifact, **26.2 MB**, ARM64 IL2CPP, minSdk 24 / targetSdk 35, bundle id `com.apex.worldtour`, versionCode = run number 18. Retention 14 days (expires 2027-01-15) |
+| Android APK build — run #19 (53251963749) | GitHub Actions | **FAILED** (exit 1, ~15 min): fresh-resolve manifest again — `com.unity.modules.particlesystem` missing (CS1069 in ApexFx) and `Volume` lives in URP Core.Runtime, not Universal. Fixed in `3ea02b4` |
+| Android APK build — run #20 (53253572619) | GitHub Actions | **FAILED** (exit 1, ~9 min): `ParticleSystemRenderer.renderAlignment` does not exist in Unity 6. Fixed in `ac988d8` (default billboards) |
+| Android APK build — run #21 (53255122904) | GitHub Actions | **SUCCESS**: `apex-world-tour-apk-21` artifact, **27.1 MB** (feel pack included), ARM64 IL2CPP, same profile. Retention 14 days (expires 2027-01-16) |
 | Repo secrets preflight | GitHub Actions | **PASS** — `UNITY_EMAIL` + `UNITY_PASSWORD` configured (verified by run #1 preflight step) |
 | Windows build | — | **NOT ATTEMPTED** |
 | Release publish | — | **NOT ANY** — no GitHub Release exists; README deliberately claims none |
@@ -52,6 +55,9 @@
 | 53167895971 (run #16) | workflow_dispatch | Failed — EditorTools URP/AI refs (`6f96187`) |
 | 53169133097 (run #17) | workflow_dispatch | KILLED rc=137 @ 96 min — URP renderer unbound, 283M-line log flood (`0fb191f`) |
 | 53184598594 (run #18) | workflow_dispatch | **SUCCESS** — `apex-world-tour-apk-18` (26.2 MB) |
+| 53251963749 (run #19) | workflow_dispatch | Failed — particlesystem module missing, URP Core.Runtime ref (`3ea02b4`) |
+| 53253572619 (run #20) | workflow_dispatch | Failed — `renderAlignment` not in Unity 6 (`ac988d8`) |
+| 53255122904 (run #21) | workflow_dispatch | **SUCCESS** — `apex-world-tour-apk-21` (27.1 MB, includes feel pack) |
 
 Docs uploaded to Drive folder "APEX: WORLD TOUR" (README, game design doc) — remaining docs pending upload (upload rate limited this session).
 
