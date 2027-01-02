@@ -218,8 +218,10 @@ namespace Apex.UI
                 "APEX: WORLD TOUR\n\n" +
                 "Creative Direction & Engineering\nApex Interactive\n\n" +
                 "Engine\nUnity 6000.3.30f1 · Universal Render Pipeline\n\n" +
-                "All vehicle models, textures, audio and track geometry are original works generated for this project.\n" +
-                "No third-party vehicle meshes are used.\n\n" +
+                "Vehicle models are original works generated for this project, with one exception:\n" +
+                "APEX CONCEPT ONE — \"Car Concept\" by Eric Chadwick / Darmstadt Graphics Group GmbH,\n" +
+                "CC BY 4.0 · Khronos glTF Sample Assets · based on a public-domain model by Unity Fan.\n" +
+                "Modifications: converted GLB→OBJ, plate badge texture replaced with original APEX branding.\n\n" +
                 "Fonts & UI\nSystem fonts · original interface\n\n" +
                 "Special Thanks\nThe racing community\n\n" +
                 "© 2027 Apex Interactive. All rights reserved.",

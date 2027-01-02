@@ -11,7 +11,7 @@ namespace Apex.Progression
         public int level = 1;
         public int xp = 0;
         public int credits = 12000;            // enough to feel the garage, not the endgame
-        public string selectedVehicleId = "kestrel-s";
+        public string selectedVehicleId = "apex-concept-one";
         public List<string> ownedVehicleIds = new List<string> { "kestrel-s", "corsa-veloce" };
         public List<VehicleTune> vehicleTunes = new List<VehicleTune>();
         public List<string> achievements = new List<string>();

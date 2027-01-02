@@ -24,6 +24,19 @@ namespace Apex.Vehicles
 
         public static GameObject BuildVehicle(ApexVehicleDefinition def, Transform parent = null)
         {
+            if (def.useImportedModel)
+            {
+                var prefab = Resources.Load<GameObject>("Models/CarConcept/CarConcept");
+                if (prefab != null)
+                {
+                    var imported = UnityEngine.Object.Instantiate(prefab);
+                    imported.name = def.displayName;
+                    if (parent != null) imported.transform.SetParent(parent, false);
+                    return imported;
+                }
+                Debug.LogWarning("[APEX] Imported model 'Models/CarConcept/CarConcept' not found; falling back to procedural hull.");
+            }
+
             var root = new GameObject(def.displayName);
             if (parent != null) root.transform.SetParent(parent, false);
             var body = def.body;

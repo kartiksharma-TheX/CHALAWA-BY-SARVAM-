@@ -23,6 +23,7 @@ namespace Apex.Vehicles
         public BodyDesign body;          // procedural model parameters
         public string engineProfile;     // audio profile key
         public string description;
+        public bool useImportedModel;   // true: built from Resources/Models/CarConcept (real car mesh) instead of procedural
 
         [Serializable]
         public struct BodyDesign
@@ -89,6 +90,13 @@ namespace Apex.Vehicles
             var list = new List<ApexVehicleDefinition>();
 
             // ---- Starters (owned from the beginning) ----
+            var conceptOne = V("apex-concept-one", "APEX Concept One", VehicleClass.ExtremeConcept, "Germany", 0, 0,
+                S(330, .95f, .78f, .77f, .72f, .55f, .90f, 1240, 520),
+                4.36f, 2.54f, 1.15f, .80f, .60f, .30f, 1.7f, new Color(0.62f, 0.02f, 0.0f), false, "concept",
+                "The concept car that started the APEX programme. Mid-engined, sculpted aluminium over carbon — the only production-shaped legend in the tour.");
+            conceptOne.useImportedModel = true;
+            list.Add(conceptOne);
+
             list.Add(V("kestrel-s", "Kestrel S", VehicleClass.StreetSport, "Japan", 0, 0,
                 S(218, .58f, .62f, .60f, .60f, .45f, .55f, 1380, 260),
                 4.35f, 1.84f, 1.28f, .50f, .35f, .0f, .0f, Black(.05f), false, "i4-turbo",

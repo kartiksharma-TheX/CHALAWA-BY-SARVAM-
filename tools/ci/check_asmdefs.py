@@ -8,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 KNOWN_UNITY_REFS = {
     "Unity.InputSystem", "UnityEngine.TestRunner", "UnityEditor.TestRunner",
     "Unity.Addressables", "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime",
 }
 
 asmdefs = {}

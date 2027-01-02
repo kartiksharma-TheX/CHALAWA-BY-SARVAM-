@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEditor;
@@ -131,9 +132,120 @@ namespace Apex.Editor
 
         #region Android APK build (called by CI)
 
-        /// <summary>Build entry point for game-ci/unity-builder (BuildMethod).</summary>
+        /// <summary>Converts the imported OBJ materials to URP/Lit with correct PBR parameters.</summary>
+        [MenuItem("Tools/APEX/4 Fix Concept Car Materials", false, 40)]
+        public static void FixConceptCarMaterials()
+        {
+            const string modelPath = "Assets/APEX/Resources/Models/CarConcept/CarConcept.obj";
+            const string sidecarPath = "Assets/APEX/Editor/Generated/CarConcept_materials.json";
+            const string modelDir = "Assets/APEX/Resources/Models/CarConcept/";
+            if (!File.Exists(modelPath) || !File.Exists(sidecarPath))
+            {
+                Debug.LogWarning("[APEX] CarConcept assets missing; skipping material fix.");
+                return;
+            }
+
+            var list = JsonUtility.FromJson<MatList>("{\"items\":" + File.ReadAllText(sidecarPath) + "}");
+            var byName = new Dictionary<string, MatDef>();
+            foreach (var d in list.items) byName[d.name ?? ""] = d;
+
+            var lit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            int fixedCount = 0;
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(modelPath))
+            {
+                if (!(asset is Material mat)) continue;
+                if (!byName.TryGetValue(mat.name, out var d)) continue;
+                Undo.RecordObject(mat, "APEX fix CarConcept material");
+                mat.shader = lit;
+
+                var bc = d.baseColorFactor ?? new float[] { 0.8f, 0.8f, 0.8f, 1f };
+                var color = new Color(bc[0], bc[1], bc[2], bc.Length > 3 ? bc[3] : 1f);
+                mat.SetColor("_BaseColor", color);
+                mat.SetColor("_Color", color);
+
+                float metallic = Mathf.Clamp01(d.metallicFactor);
+                float smooth = 1f - Mathf.Clamp01(d.roughnessFactor);
+                if (mat.name.StartsWith("Paint")) metallic = Mathf.Clamp01(metallic * 0.85f); // flake look, not chrome
+                mat.SetFloat("_Metallic", metallic);
+                mat.SetFloat("_Smoothness", smooth);
+
+                if (!string.IsNullOrEmpty(d.baseColorTextureFile))
+                {
+                    var t = AssetDatabase.LoadAssetAtPath<Texture2D>(modelDir + d.baseColorTextureFile);
+                    if (t != null) { mat.SetTexture("_BaseMap", t); mat.SetTexture("_MainTex", t); }
+                }
+                if (!string.IsNullOrEmpty(d.normalTextureFile))
+                {
+                    var t = AssetDatabase.LoadAssetAtPath<Texture2D>(modelDir + d.normalTextureFile);
+                    if (t != null) { mat.SetTexture("_BumpMap", t); mat.SetFloat("_BumpScale", 1f); mat.EnableKeyword("_NORMALMAP"); }
+                }
+
+                // Glass: smoked, transparent.
+                bool glass = mat.name == "Glass" || (d.alphaMode ?? "OPAQUE") == "BLEND";
+                if (glass)
+                {
+                    mat.SetColor("_BaseColor", new Color(0.045f, 0.06f, 0.085f, 0.52f));
+                    mat.SetFloat("_Surface", 1f);
+                    mat.SetFloat("_SrcBlend", 5f);  // SrcAlpha
+                    mat.SetFloat("_DstBlend", 10f); // OneMinusSrcAlpha
+                    mat.SetFloat("_ZWrite", 0f);
+                    mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                    mat.renderQueue = 3000;
+                    mat.SetFloat("_Smoothness", 0.95f);
+                }
+
+                // Emission: glTF emissiveFactor * emissiveStrength (HDR for bloom).
+                var em = d.emissiveFactor ?? new float[] { 0f, 0f, 0f };
+                float es = Mathf.Max(0.01f, d.emissiveStrength);
+                var emission = new Color(em[0] * es * 1.5f, em[1] * es * 1.5f, em[2] * es * 1.5f);
+                if (!string.IsNullOrEmpty(d.emissiveTextureFile))
+                {
+                    var t = AssetDatabase.LoadAssetAtPath<Texture2D>(modelDir + d.emissiveTextureFile);
+                    if (t != null)
+                    {
+                        mat.SetTexture("_EmissionMap", t);
+                        emission = new Color(1.6f, 1.6f, 1.6f); // APEX badge glows
+                    }
+                }
+                if (emission.maxColorComponent > 0.01f)
+                {
+                    mat.SetColor("_EmissionColor", emission);
+                    mat.EnableKeyword("_EMISSION");
+                }
+
+                EditorUtility.SetDirty(mat);
+                fixedCount++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[APEX] CarConcept materials fixed: {fixedCount}.");
+        }
+
+        [Serializable]
+        private sealed class MatDef
+        {
+            public string name;
+            public float[] baseColorFactor;
+            public float metallicFactor = 1f;
+            public float roughnessFactor = 1f;
+            public float[] emissiveFactor;
+            public float emissiveStrength = 1f;
+            public string alphaMode;
+            public string baseColorTextureFile;
+            public string normalTextureFile;
+            public string emissiveTextureFile;
+        }
+
+        [Serializable]
+        private sealed class MatList
+        {
+            public List<MatDef> items;
+        }
+
+        #endregion
+
         public static void BuildAndroidAPK()
         {
+            FixConceptCarMaterials();
             BuildScenes();
             CreateUrpAssets();
 
