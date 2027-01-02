@@ -28,6 +28,8 @@
 | Android APK build — run #19 (53251963749) | GitHub Actions | **FAILED** (exit 1, ~15 min): fresh-resolve manifest again — `com.unity.modules.particlesystem` missing (CS1069 in ApexFx) and `Volume` lives in URP Core.Runtime, not Universal. Fixed in `3ea02b4` |
 | Android APK build — run #20 (53253572619) | GitHub Actions | **FAILED** (exit 1, ~9 min): `ParticleSystemRenderer.renderAlignment` does not exist in Unity 6. Fixed in `ac988d8` (default billboards) |
 | Android APK build — run #21 (53255122904) | GitHub Actions | **SUCCESS**: `apex-world-tour-apk-21` artifact, **27.1 MB** (feel pack included), ARM64 IL2CPP, same profile. Retention 14 days (expires 2027-01-16) |
+| Android APK build — run #22 (53261026772) | GitHub Actions | **FAILED** (exit 1, ~8 min): `CS1028 Unexpected preprocessor directive` — unmatched #endregion in EditorTools after material-fixer insertion. Fixed in `eb9ce87` |
+| Android APK build — run #23 (53262589712) | GitHub Actions | **SUCCESS**: `apex-world-tour-apk-23` artifact, **33.1 MB** — contains APEX Concept One (213k-tri real CarConcept mesh, URP/Lit remapped). Retention 14 days (expires 2027-01-16) |
 | Repo secrets preflight | GitHub Actions | **PASS** — `UNITY_EMAIL` + `UNITY_PASSWORD` configured (verified by run #1 preflight step) |
 | Windows build | — | **NOT ATTEMPTED** |
 | Release publish | — | **NOT ANY** — no GitHub Release exists; README deliberately claims none |
@@ -58,6 +60,8 @@
 | 53251963749 (run #19) | workflow_dispatch | Failed — particlesystem module missing, URP Core.Runtime ref (`3ea02b4`) |
 | 53253572619 (run #20) | workflow_dispatch | Failed — `renderAlignment` not in Unity 6 (`ac988d8`) |
 | 53255122904 (run #21) | workflow_dispatch | **SUCCESS** — `apex-world-tour-apk-21` (27.1 MB, includes feel pack) |
+| 53261026772 (run #22) | workflow_dispatch | Failed — unmatched #endregion (`eb9ce87`) |
+| 53262589712 (run #23) | workflow_dispatch | **SUCCESS** — `apex-world-tour-apk-23` (33.1 MB, APEX Concept One) |
 
 Docs uploaded to Drive folder "APEX: WORLD TOUR" (README, game design doc) — remaining docs pending upload (upload rate limited this session).
 
