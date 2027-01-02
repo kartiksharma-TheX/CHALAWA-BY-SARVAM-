@@ -165,6 +165,7 @@ jobs:
         run: |
           if [ -f playmode-results.xml ]; then
             echo "::notice::playmode results bytes: $(wc -c < playmode-results.xml)"
+            tr -d '\n' < playmode-results.xml | cut -c1-3000 | sed 's/^/::error::xml: /' || true
             grep -oE '<test-suite[^>]*>' playmode-results.xml | head -3 | sed 's/^/::notice::TS=/' || true
             grep -oE '<test-case[^>]*>' playmode-results.xml | head -10 | sed 's/^/::notice::TC=/' || true
             grep -oE '<(failure|message)[^>]*>[^<]*</(failure|message)>' playmode-results.xml | head -5 | sed 's/^/::error::MSG=/' || true
@@ -176,6 +177,7 @@ jobs:
             fi
             exit 1
           fi
+          grep -m8 -iE "SMOKE|exception|error" PlayMode-ci.log 2>/dev/null | cut -c1-400 | sed 's/^/::error::PLAY: /' || true
           grep -m5 "\[SMOKE\]" PlayMode-ci.log 2>/dev/null | sed 's/^/::notice::SMOKE=/' || true
 
       - name: Upload smoke artifacts
