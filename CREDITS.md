@@ -69,10 +69,28 @@ sparse_grass, terrain_red_01, stadium_limestone_gravel_floor)**
   Tokyo/London keep the dark urban flat ground. Normal maps stored linear, imported as Unity
   Normal maps in the CI build. 64× repeat tiling.
 
+**Track props ("Models/Props/*") — Poly Haven 1K photogrammetry models, CC0**
+- Authors: Poly Haven
+- License: **CC0 1.0 Universal (public domain)** — no attribution required, listed here anyway
+- Source: github.com/zuujis-cc0/polyhaven-models-industrial-and-infrastructure
+  and github.com/zuujis-cc0/polyhaven-models-vehicles-and-transport / -architecture (1K sets)
+- Models used: concrete_road_barrier, concrete_road_barrier_02, covered_car, fire_hydrant,
+  old_tyre, portable_generator, power_box_01, rollershutter_door, rusted_wheel_rim_01,
+  utility_box_01, water_manhole_cover
+- Modifications by Apex Interactive: glTF → OBJ conversion in-repo (`tools/assets/gltf2objtex.py`);
+  node world transforms baked, vertices grounded to y=0; metallic-gloss map derived from glTF ARM
+  packing (metallic=R, smoothness=255−G) stored linear and imported by `Tools/APEX/6 FixTextureImports`;
+  1K normal maps imported as Unity Normal maps; materials remapped to URP/Lit at runtime by
+  `ApexPropFactory`; placed on-track by `TrackBuilder.BuildImportedProps` (per map) with y = road surface.
+- Triangles on the road are real scan data, not lookalikes; placements are decorative (no colliders).
+- Rejected as unusable after inspection: `modular_urban_apartments_facade` and `modular_factory_facade`
+  (prefab parts catalogs, ~190 nodes each — not coherent buildings); `modular_fire_escape` converted
+  but not placed (needs a building wall to attach to).
+
 ## Original works
 
 - All vehicle models except the above (generated procedurally by `ApexMeshFactory`)
-- All track geometry, textures and props (generated procedurally by `TrackBuilder`)
+- All track geometry and remaining props (generated procedurally by `TrackBuilder`)
 - All audio: engine loops, SFX, music (generated in-repo by `tools/audio/gen_audio.py`)
 - Key art (`Assets/APEX/Resources/Art/menu_keyart.png`, `Resources/Art/maps/*.png`)
   (AI-generated in-house, no third-party IP; stylisation, not depiction of any production vehicle or licensed design)
