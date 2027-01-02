@@ -17,6 +17,6 @@
 - All vehicle models except the above (generated procedurally by `ApexMeshFactory`)
 - All track geometry, textures and props (generated procedurally by `TrackBuilder`)
 - All audio: engine loops, SFX, music (generated in-repo by `tools/audio/gen_audio.py`)
-- Key art `Assets/APEX/Resources/Art/menu_keyart.png` (AI-generated in-house, no
-  third-party IP; stylisation, not depiction of any production vehicle)
+- Key art (`Assets/APEX/Resources/Art/menu_keyart.png`, `Resources/Art/maps/*.png`)
+  (AI-generated in-house, no third-party IP; stylisation, not depiction of any production vehicle or licensed design)
 - Fonts: system fonts; UI: original

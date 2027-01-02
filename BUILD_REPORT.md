@@ -30,6 +30,7 @@
 | Android APK build — run #21 (53255122904) | GitHub Actions | **SUCCESS**: `apex-world-tour-apk-21` artifact, **27.1 MB** (feel pack included), ARM64 IL2CPP, same profile. Retention 14 days (expires 2027-01-16) |
 | Android APK build — run #22 (53261026772) | GitHub Actions | **FAILED** (exit 1, ~8 min): `CS1028 Unexpected preprocessor directive` — unmatched #endregion in EditorTools after material-fixer insertion. Fixed in `eb9ce87` |
 | Android APK build — run #23 (53262589712) | GitHub Actions | **SUCCESS**: `apex-world-tour-apk-23` artifact, **33.1 MB** — contains APEX Concept One (213k-tri real CarConcept mesh, URP/Lit remapped). Retention 14 days (expires 2027-01-16) |
+| Android APK build — run #24 (53271258708) | GitHub Actions | **SUCCESS**: `apex-world-tour-apk-24` artifact, **35.4 MB** — adds 8 AI-generated World Tour destination plates + redesigned map select (Asphalt-style 16:9 cards). Retention 14 days (expires 2027-01-16) |
 | Repo secrets preflight | GitHub Actions | **PASS** — `UNITY_EMAIL` + `UNITY_PASSWORD` configured (verified by run #1 preflight step) |
 | Windows build | — | **NOT ATTEMPTED** |
 | Release publish | — | **NOT ANY** — no GitHub Release exists; README deliberately claims none |
@@ -62,6 +63,7 @@
 | 53255122904 (run #21) | workflow_dispatch | **SUCCESS** — `apex-world-tour-apk-21` (27.1 MB, includes feel pack) |
 | 53261026772 (run #22) | workflow_dispatch | Failed — unmatched #endregion (`eb9ce87`) |
 | 53262589712 (run #23) | workflow_dispatch | **SUCCESS** — `apex-world-tour-apk-23` (33.1 MB, APEX Concept One) |
+| 53271258708 (run #24) | workflow_dispatch | **SUCCESS** — `apex-world-tour-apk-24` (35.4 MB, map cards + destination plates) |
 
 Docs uploaded to Drive folder "APEX: WORLD TOUR" (README, game design doc) — remaining docs pending upload (upload rate limited this session).
 
