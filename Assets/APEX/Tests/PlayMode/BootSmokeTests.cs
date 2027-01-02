@@ -17,11 +17,11 @@ namespace Apex.Tests
     /// Scenes must exist before this test runs: CI executes
     /// Apex.Editor.ApexEditorTools.PrepareBootSmokeTest first (BuildScenes + URP + import fixes).
     ///
-    /// The assembly targets Editor only, which Unity Test Framework treats as
-    /// EditMode tests by default — [RequirePlayMode] forces discovery as a
-    /// Play Mode test (Editor's Play Mode) instead.
+    /// The assembly targets all platforms (NOT Editor-only): Unity Test
+    /// Framework classifies platform assemblies as Play Mode tests by default,
+    /// and the installed test-framework 1.4.5 has no RequirePlayMode attribute
+    /// to override an Editor-only classification.
     /// </summary>
-    [RequirePlayMode]
     public class BootSmokeTests
     {
         [UnityTest]
