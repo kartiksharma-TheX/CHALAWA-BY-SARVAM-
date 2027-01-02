@@ -53,7 +53,7 @@ namespace Apex.Gameplay
                 new[] { new GradientColorKey(new Color(0.85f, 0.85f, 0.88f), 0f), new GradientColorKey(new Color(0.6f, 0.6f, 0.65f), 1f) },
                 new[] { new GradientAlphaKey(0.55f, 0f), new GradientAlphaKey(0.0f, 1f) });
             sColor.color = grad;
-            ApplyRenderer(smokeGo, new Color(0.8f, 0.8f, 0.82f, 0.5f), false, false);
+            ApplyRenderer(smokeGo, new Color(0.8f, 0.8f, 0.82f, 0.5f), false);
             _driftSmoke.Play();
 
             // --- Speed streaks: small world-space particles fired backwards; the world rushes past ---
@@ -75,7 +75,7 @@ namespace Apex.Gameplay
             shape.rotation = new Vector3(0f, 180f, 0f); // backwards relative to the car
             var emission = _speedStreaks.emission;
             emission.rateOverTime = 0f;
-            ApplyRenderer(streakGo, new Color(0.85f, 0.93f, 1f, 0.75f), true, true);
+            ApplyRenderer(streakGo, new Color(0.85f, 0.93f, 1f, 0.75f), true);
             _speedStreaks.Play();
 
             _skidL = MakeSkid(rearLeft);
@@ -132,12 +132,12 @@ namespace Apex.Gameplay
             sizeOverLife.enabled = true;
             sizeOverLife.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
                 new Keyframe(0f, 1f), new Keyframe(1f, 0.05f)));
-            ApplyRenderer(go, color, true, true);
+            ApplyRenderer(go, color, true);
             ps.Play();
             return ps;
         }
 
-        private static void ApplyRenderer(GameObject go, Color color, bool additive, bool velocityAligned)
+        private static void ApplyRenderer(GameObject go, Color color, bool additive)
         {
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             if (renderer == null) return;
@@ -159,7 +159,8 @@ namespace Apex.Gameplay
             renderer.sharedMaterial = mat;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
-            if (velocityAligned) renderer.renderAlignment = ParticleSystemRenderSpace.Velocity;
+            // Note: velocity-aligned stretched billboards are not exposed consistently across
+            // Unity 6 URP particle renderers; keep default billboarding (bloom carries the glow).
         }
 
         private static TrailRenderer MakeSkid(Transform wheel)
