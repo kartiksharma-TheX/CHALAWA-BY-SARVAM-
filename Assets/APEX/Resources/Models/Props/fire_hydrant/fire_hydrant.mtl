@@ -3,14 +3,14 @@ Kd 1.000 1.000 1.000
 Ka 0.0 0.0 0.0
 Ks 0.1 0.1 0.1
 Ns 32.0
-map_Kd textures/fire_hydrant_diff_1k.jpg
-map_Bump textures/fire_hydrant_nor_gl_1k.jpg
+map_Kd textures/fire_hydrant_diff_2k.jpg
+map_Bump textures/fire_hydrant_nor_gl_2k.jpg
 
 newmtl fire_hydrant_aged
 Kd 1.000 1.000 1.000
 Ka 0.0 0.0 0.0
 Ks 0.1 0.1 0.1
 Ns 32.0
-map_Kd textures/fire_hydrant_aged_diff_1k.jpg
-map_Bump textures/fire_hydrant_aged_nor_gl_1k.jpg
+map_Kd textures/fire_hydrant_aged_diff_2k.jpg
+map_Bump textures/fire_hydrant_aged_nor_gl_2k.jpg
 

@@ -77,14 +77,17 @@ def img_uri(g, tex_index):
 def main():
     args = sys.argv[1:]
     xmin = None
+    res = "1k"
     positional = []
     for a in args:
         if a.startswith("--xmin="):
             xmin = float(a.split("=", 1)[1])
+        elif a.startswith("--res="):
+            res = a.split("=", 1)[1]
         else:
             positional.append(a)
     src_dir, out_dir = Path(positional[0]), Path(positional[1])
-    gltf_path = next(src_dir.glob("*_1k.gltf"))
+    gltf_path = next(src_dir.glob(f"*_{res}.gltf"))
     g = json.loads(gltf_path.read_text())
     gltf_path = Path(gltf_path)
 
@@ -171,7 +174,11 @@ def main():
             work.append((child, M))
 
     stem = gltf_path.stem
-    name = stem[:-3] if stem.endswith('_1k') else stem  # e.g. covered_car_1k -> covered_car
+    for suffix in (f"_{res}", "_1k", "_2k"):
+        if stem.endswith(suffix):
+            stem = stem[: -len(suffix)]
+            break
+    name = stem
     out_lines = [f"mtllib {name}.mtl\n"]
     vt_base = 0
     bounds = [[1e9]*3, [-1e9]*3]

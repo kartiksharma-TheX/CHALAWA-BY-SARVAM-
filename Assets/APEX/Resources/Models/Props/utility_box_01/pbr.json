@@ -7,8 +7,8 @@
     1,
     1
    ],
-   "diff": "textures/utility_box_01_diff_1k.jpg",
-   "normal": "textures/utility_box_01_nor_gl_1k.jpg",
+   "diff": "textures/utility_box_01_diff_2k.jpg",
+   "normal": "textures/utility_box_01_nor_gl_2k.jpg",
    "emission": null,
    "metallicFactor": null,
    "roughnessFactor": null,

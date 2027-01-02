@@ -7,8 +7,8 @@
     1,
     1
    ],
-   "diff": "textures/rusted_wheel_rim_01_diff_1k.jpg",
-   "normal": "textures/rusted_wheel_rim_01_nor_gl_1k.jpg",
+   "diff": "textures/rusted_wheel_rim_01_diff_2k.jpg",
+   "normal": "textures/rusted_wheel_rim_01_nor_gl_2k.jpg",
    "emission": null,
    "metallicFactor": 0,
    "roughnessFactor": null,

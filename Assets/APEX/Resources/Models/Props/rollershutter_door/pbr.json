@@ -7,9 +7,8 @@
     1,
     1
    ],
-   "diff": "textures/rollershutter_door_diff_1k.jpg",
-   "arm": "textures/rollershutter_door_arm_1k.jpg",
-   "normal": "textures/rollershutter_door_nor_gl_1k.jpg",
+   "diff": "textures/rollershutter_door_diff_2k.jpg",
+   "normal": "textures/rollershutter_door_nor_gl_2k.jpg",
    "emission": null,
    "metallicFactor": null,
    "roughnessFactor": null,
@@ -22,9 +21,8 @@
     1,
     1
    ],
-   "diff": "textures/rollershutter_door_graffiti_diff_1k.jpg",
-   "arm": "textures/rollershutter_door_arm_1k.jpg",
-   "normal": "textures/rollershutter_door_nor_gl_1k.jpg",
+   "diff": "textures/rollershutter_door_graffiti_diff_2k.jpg",
+   "normal": "textures/rollershutter_door_nor_gl_2k.jpg",
    "emission": null,
    "metallicFactor": null,
    "roughnessFactor": null,

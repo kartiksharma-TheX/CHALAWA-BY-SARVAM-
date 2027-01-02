@@ -7,9 +7,8 @@
     1,
     1
    ],
-   "diff": "textures/fire_hydrant_diff_1k.jpg",
-   "arm": "textures/fire_hydrant_arm_1k.jpg",
-   "normal": "textures/fire_hydrant_nor_gl_1k.jpg",
+   "diff": "textures/fire_hydrant_diff_2k.jpg",
+   "normal": "textures/fire_hydrant_nor_gl_2k.jpg",
    "emission": null,
    "metallicFactor": null,
    "roughnessFactor": null,
@@ -22,9 +21,8 @@
     1,
     1
    ],
-   "diff": "textures/fire_hydrant_aged_diff_1k.jpg",
-   "arm": "textures/fire_hydrant_aged_arm_1k.jpg",
-   "normal": "textures/fire_hydrant_aged_nor_gl_1k.jpg",
+   "diff": "textures/fire_hydrant_aged_diff_2k.jpg",
+   "normal": "textures/fire_hydrant_aged_nor_gl_2k.jpg",
    "emission": null,
    "metallicFactor": null,
    "roughnessFactor": null,
