@@ -130,6 +130,21 @@ namespace Apex.Editor
 
         #endregion
 
+        #region Boot smoke test (called by CI before PlayMode tests)
+
+        [MenuItem("Tools/APEX/4 Prepare Boot Smoke Test", false, 40)]
+        public static void PrepareBootSmokeTest()
+        {
+            FixTextureImports();
+            FixConceptCarMaterials();
+            FixImportedCarMaterials();
+            BuildScenes();
+            CreateUrpAssets();
+            Debug.Log("[APEX] Boot smoke prepared: imports fixed, scenes built, URP assets ready.");
+        }
+
+        #endregion
+
         #region Android APK build (called by CI)
 
         /// <summary>Converts the imported OBJ materials to URP/Lit with correct PBR parameters.</summary>
