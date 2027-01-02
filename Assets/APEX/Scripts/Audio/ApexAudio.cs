@@ -27,6 +27,27 @@ namespace Apex.Audio
         public static AudioClip MenuTheme => Load("Audio/Music/menu_theme", true);
         public static AudioClip RaceTheme => Load("Audio/Music/race_theme", true);
 
+        /// <summary>Full CC0 soundtrack (Kevin MacLeod via FreePD). Resources/Audio/Music/{Menu,Race}. Falls back to the generated themes.</summary>
+        public static AudioClip[] MenuTracks()
+        {
+            var clips = Resources.LoadAll<AudioClip>("Audio/Music/Menu");
+            return clips != null && clips.Length > 0 ? clips : new[] { MenuTheme };
+        }
+
+        public static AudioClip[] RaceTracks()
+        {
+            var clips = Resources.LoadAll<AudioClip>("Audio/Music/Race");
+            return clips != null && clips.Length > 0 ? clips : new[] { RaceTheme };
+        }
+
+        public static AudioClip PickRandom(AudioClip[] clips)
+        {
+            if (clips == null || clips.Length == 0) return null;
+            if (clips.Length == 1) return clips[0];
+            int idx = UnityEngine.Random.Range(0, clips.Length);
+            return clips[idx];
+        }
+
         private static string Sanitize(string key)
         {
             if (string.IsNullOrEmpty(key)) return "i4-turbo";
@@ -122,7 +143,7 @@ namespace Apex.Audio
 
         public void Play()
         {
-            var clip = ApexAudio.MenuTheme;
+            var clip = ApexAudio.PickRandom(ApexAudio.MenuTracks());
             if (clip == null) return;
             if (_source == null)
             {
@@ -136,6 +157,33 @@ namespace Apex.Audio
             }
             var progression = Apex.Core.ServiceLocator.TryResolve<ProgressionService>(out var p) ? p : null;
             _source.volume = ApexAudio.MusicGain(progression?.Profile.settings) * 0.85f;
+            if (!_source.isPlaying) _source.Play();
+        }
+
+        public void Stop() => _source?.Stop();
+    }
+
+    /// <summary>Race soundtrack driver — attaches to the race coordinator and plays a random CC0 race track.</summary>
+    public sealed class RaceMusic : MonoBehaviour
+    {
+        private AudioSource _source;
+
+        public void Play()
+        {
+            var clip = ApexAudio.PickRandom(ApexAudio.RaceTracks());
+            if (clip == null) return;
+            if (_source == null)
+            {
+                var go = new GameObject("RaceMusic", typeof(AudioSource));
+                go.transform.SetParent(transform, false);
+                _source = go.GetComponent<AudioSource>();
+                _source.loop = true;
+                _source.spatialBlend = 0f;
+                _source.playOnAwake = false;
+            }
+            var progression = Apex.Core.ServiceLocator.TryResolve<ProgressionService>(out var p) ? p : null;
+            _source.clip = clip;
+            _source.volume = ApexAudio.MusicGain(progression?.Profile.settings) * 0.8f;
             if (!_source.isPlaying) _source.Play();
         }
 

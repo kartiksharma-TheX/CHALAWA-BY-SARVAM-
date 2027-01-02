@@ -65,7 +65,8 @@ def main():
     g.convert_buffers(buffer_format='glb') if False else None
     scene = g.scenes[g.scene or 0]
     # gather (node, world_matrix)
-    work = [(ni, node_matrix(g.nodes[ni])) for ni in scene.nodes]
+    identity = [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0]
+    work = [(ni, identity) for ni in scene.nodes]
     items = []
     while work:
         ni, parent = work.pop()

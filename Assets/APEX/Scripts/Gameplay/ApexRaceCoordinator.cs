@@ -62,6 +62,8 @@ namespace Apex.Gameplay
             BuildTouchUI(mode);
             BuildHUDAndUi();
             Apex.Audio.ApexAudio.ApplyVolumes(progression.Profile.settings);
+            var raceMusic = gameObject.AddComponent<Apex.Audio.RaceMusic>();
+            raceMusic.Play();
 
             // Reward the player through the real services.
             EventBus.Subscribe<RaceFinished>(OnRaceFinished);

@@ -69,6 +69,30 @@ sparse_grass, terrain_red_01, stadium_limestone_gravel_floor)**
   Tokyo/London keep the dark urban flat ground. Normal maps stored linear, imported as Unity
   Normal maps in the CI build. 64× repeat tiling.
 
+**Soundtrack ("Audio/Music/Menu/*, Audio/Music/Race/*") — Kevin MacLeod via FreePD, CC0**
+- Composer: Kevin MacLeod (incompetech.com) — all seven tracks composed by him
+- License: **CC0 1.0 Universal (public domain)** — no attribution required, listed here anyway
+- Source: freepd.com archive via the CC0-1.0 Music corpus on GitHub
+  (github.com/SoundSafari/CC0-1.0-Music, `freepd.com/`); repo LICENSE is CC0-1.0
+- Tracks: Shenzhen Nightlife (menu), Apex (menu), Cornfield Chase, City Run, Rush, Circuit,
+  Driving Concern (race). Played via `ApexAudio.MenuTracks()` / `RaceTracks()` with a random
+  pick per menu session / race; falls back to the original synthesized themes.
+- Modifications: none (MP3 as-is); rename to lowercase asset paths.
+
+**Spectral GT RS ("Models/ImportedCars/spectral_gt_rs/") — procedural Blender sports car, CC0**
+- Author: JaronKBragg7337 (game-oriented export of their CC0 Spectral GT RS asset)
+- License: **CC0 1.0 Universal** — see repo LICENSE; no attribution required, listed here anyway
+- Source: github.com/JaronKBragg7337/spectral-gt-rs (`spectral_gt_rs_game_ready.glb`, 4.7 MB,
+  152k triangles, 23 named materials, authored in metres, +X forward)
+- Modifications by Apex Interactive: GLB→OBJ via `tools/assets/glb2obj.py`; OBJ root-transform
+  double-application bug fixed first (`glb2obj.py` / `gltf2objtex.py` now start at identity) —
+  this also re-baked 6 of the 11 track props to correct bounds. +X forward baked to +Z forward,
+  vertices grounded to y=0; materials remapped to URP/Lit at runtime
+  (`ApexMeshFactory.ApplyImportedMaterials`, spectral-specific buckets: clearcoat→paint tinted
+  to deep midnight blue, glass→smoked, cockpit display→ice-blue emissive, chrome/aluminium→bright,
+  carbon→dark weave, badge gold→metallic gold, lamps/indicators→emissive); fictional marque,
+  brand-free by construction (no badges/real marques).
+
 **Track props ("Models/Props/*") — Poly Haven 1K photogrammetry models, CC0**
 - Authors: Poly Haven
 - License: **CC0 1.0 Universal (public domain)** — no attribution required, listed here anyway
@@ -83,6 +107,9 @@ sparse_grass, terrain_red_01, stadium_limestone_gravel_floor)**
   1K normal maps imported as Unity Normal maps; materials remapped to URP/Lit at runtime by
   `ApexPropFactory`; placed on-track by `TrackBuilder.BuildImportedProps` (per map) with y = road surface.
 - Triangles on the road are real scan data, not lookalikes; placements are decorative (no colliders).
+- Re-baked with the corrected scene-root transform (doubled-root-rotation bug, fixed 2027-01-02):
+  covered_car, fire_hydrant, portable_generator, power_box_01, rollershutter_door now have correct
+  bounds and orientation (e.g. rollershutter_door 3.08 m wide, was 5.08 m with a doubled yaw).
 - Rejected as unusable after inspection: `modular_urban_apartments_facade` and `modular_factory_facade`
   (prefab parts catalogs, ~190 nodes each — not coherent buildings); `modular_fire_escape` converted
   but not placed (needs a building wall to attach to).

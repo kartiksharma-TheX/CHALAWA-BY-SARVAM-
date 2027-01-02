@@ -154,7 +154,8 @@ def main():
 
     # Bake scene.
     scene = g["scenes"][g.get("scene", 0)]
-    work = [(ni, node_matrix(g["nodes"][ni])) for ni in scene["nodes"]]
+    identity = [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0]
+    work = [(ni, identity) for ni in scene["nodes"]]
     items = []
     while work:
         ni, parent = work.pop()
@@ -169,7 +170,8 @@ def main():
         for child in node.get("children", []):
             work.append((child, M))
 
-    name = src_dir.name
+    stem = gltf_path.stem
+    name = stem[:-3] if stem.endswith('_1k') else stem  # e.g. covered_car_1k -> covered_car
     out_lines = [f"mtllib {name}.mtl\n"]
     vt_base = 0
     bounds = [[1e9]*3, [-1e9]*3]

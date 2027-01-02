@@ -8,6 +8,7 @@
     1
    ],
    "diff": "textures/portable_generator_diff_1k.jpg",
+   "arm": "textures/portable_generator_arm_1k.jpg",
    "normal": "textures/portable_generator_nor_gl_1k.jpg",
    "emission": null,
    "metallicFactor": null,
@@ -22,6 +23,7 @@
     1
    ],
    "diff": "textures/portable_generator_diff_1k.jpg",
+   "arm": "textures/portable_generator_arm_1k.jpg",
    "normal": "textures/portable_generator_nor_gl_1k.jpg",
    "emission": null,
    "metallicFactor": null,

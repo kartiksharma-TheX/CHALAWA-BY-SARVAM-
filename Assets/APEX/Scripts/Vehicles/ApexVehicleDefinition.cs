@@ -141,6 +141,14 @@ namespace Apex.Vehicles
             skipjack.importedModelPath = "Models/ImportedCars/skipjack/skipjack";
             list.Add(skipjack);
 
+            // ---- CC0 import (JaronKBragg7337 / Spectral GT RS; licence-clean, fictional) ----
+            var spectral = V("spectral-gt-rs", "Spectral GT RS", VehicleClass.Supercar, "UK", 9, 88000,
+                S(276, .82f, .76f, .79f, .75f, .50f, .78f, 1495, 415),
+                5.21f, 2.53f, 1.68f, .72f, .50f, .22f, 1.6f, new Color(0.05f, 0.10f, 0.44f), false, "v8-biturbo",
+                "Hand-sculpted British clearcoat berlinetta. Carbon tub, machined chrome, ice-blue cockpit glow. (CC0 mesh: Spectral GT RS)");
+            spectral.importedModelPath = "Models/ImportedCars/spectral_gt_rs/spectral_gt_rs";
+            list.Add(spectral);
+
             list.Add(V("kestrel-s", "Kestrel S", VehicleClass.StreetSport, "Japan", 0, 0,
                 S(218, .58f, .62f, .60f, .60f, .45f, .55f, 1380, 260),
                 4.35f, 1.84f, 1.28f, .50f, .35f, .0f, .0f, Black(.05f), false, "i4-turbo",

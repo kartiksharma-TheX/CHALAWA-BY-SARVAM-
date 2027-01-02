@@ -8,6 +8,7 @@
     1
    ],
    "diff": "textures/fire_hydrant_diff_1k.jpg",
+   "arm": "textures/fire_hydrant_arm_1k.jpg",
    "normal": "textures/fire_hydrant_nor_gl_1k.jpg",
    "emission": null,
    "metallicFactor": null,
@@ -22,6 +23,7 @@
     1
    ],
    "diff": "textures/fire_hydrant_aged_diff_1k.jpg",
+   "arm": "textures/fire_hydrant_aged_arm_1k.jpg",
    "normal": "textures/fire_hydrant_aged_nor_gl_1k.jpg",
    "emission": null,
    "metallicFactor": null,

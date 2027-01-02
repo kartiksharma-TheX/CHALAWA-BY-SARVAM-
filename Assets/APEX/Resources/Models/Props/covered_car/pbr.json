@@ -8,6 +8,7 @@
     1
    ],
    "diff": "textures/covered_car_diff_1k.jpg",
+   "arm": "textures/covered_car_arm_1k.jpg",
    "normal": "textures/covered_car_nor_gl_1k.jpg",
    "emission": null,
    "metallicFactor": null,
@@ -22,6 +23,7 @@
     1
    ],
    "diff": "textures/covered_car_diff_1k.jpg",
+   "arm": "textures/covered_car_arm_1k.jpg",
    "normal": "textures/covered_car_nor_gl_1k.jpg",
    "emission": null,
    "metallicFactor": null,

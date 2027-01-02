@@ -151,6 +151,33 @@ namespace Apex.Vehicles
             interior.color = new Color(0.045f, 0.045f, 0.05f);
             interior.SetFloat("_Smoothness", 0.25f);
 
+            // --- Spectral GT RS (CC0, spectral-gt-rs) specifics ---
+            var carbonWeave = new Material(shader) { name = "ApexImportCarbon" };
+            carbonWeave.color = new Color(0.085f, 0.085f, 0.095f); // unlocked dark twill
+            carbonWeave.SetFloat("_Metallic", 0.35f);
+            carbonWeave.SetFloat("_Smoothness", 0.58f);
+
+            var gold = new Material(shader) { name = "ApexImportGold" };
+            gold.color = new Color(0.72f, 0.42f, 0.12f);
+            gold.SetFloat("_Metallic", 1.0f);
+            gold.SetFloat("_Smoothness", 0.72f);
+
+            var caliper = new Material(shader) { name = "ApexImportCaliper" };
+            caliper.color = new Color(0.62f, 0.05f, 0.05f);
+            caliper.SetFloat("_Metallic", 0.25f);
+            caliper.SetFloat("_Smoothness", 0.55f);
+
+            var screen = new Material(shader) { name = "ApexImportScreen" };
+            screen.color = new Color(0.01f, 0.04f, 0.09f);
+            screen.EnableKeyword("_EMISSION");
+            screen.SetColor("_EmissionColor", new Color(0.12f, 0.45f, 1.0f) * 2.6f); // ice-blue cockpit glass
+            screen.SetFloat("_Smoothness", 0.9f);
+
+            var iceEmission = new Material(shader) { name = "ApexImportIceEmission" };
+            iceEmission.color = new Color(0.05f, 0.25f, 0.9f);
+            iceEmission.EnableKeyword("_EMISSION");
+            iceEmission.SetColor("_EmissionColor", new Color(0.10f, 0.45f, 1.0f) * 3.0f);
+
             foreach (var r in root.GetComponentsInChildren<Renderer>(true))
             {
                 var subs = r.sharedMaterials;
@@ -168,6 +195,17 @@ namespace Apex.Vehicles
                     else if (key.Contains("tyre") || key.Contains("tire") || key.Contains("wheel_rubber")) subs[i] = tyre;
                     else if (key.Contains("rim") || key.Contains("wheel_rim") || key.Contains("alloy")) subs[i] = rim;
                     else if (key.Contains("interior") || key.Contains("cabin") || key.Contains("seat")) subs[i] = interior;
+                    else if (key.Contains("clearcoat") || key.Contains("shadow panel") || key.Contains("spectral blue")) subs[i] = paint;
+                    else if (key.Contains("display")) subs[i] = screen;
+                    else if (key.Contains("headlamp")) subs[i] = headlight;
+                    else if (key.Contains("tail lamp")) subs[i] = taillight;
+                    else if (key.Contains("emission") || key.Contains("coolant")) subs[i] = iceEmission;
+                    else if (key.Contains("caliper")) subs[i] = caliper;
+                    else if (key.Contains("badge gold") || key.Contains("gold")) subs[i] = gold;
+                    else if (key.Contains("carbon")) subs[i] = carbonWeave;
+                    else if (key.Contains("aluminum") || key.Contains("machined metal") || key.Contains("machined") || key.Contains("suspension spring")) subs[i] = chrome;
+                    else if (key.Contains("rubber")) subs[i] = tyre;
+                    else if (key.Contains("leather")) subs[i] = interior;
                     else if (key.Contains("trim") || key.Contains("black")) subs[i] = trim;
                 }
                 r.sharedMaterials = subs;
