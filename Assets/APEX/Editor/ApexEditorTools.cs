@@ -306,8 +306,36 @@ namespace Apex.Editor
             Debug.Log($"[APEX] Imported car materials fixed: {fixedCount}.");
         }
 
+        /// <summary>
+        /// Forces correct importer settings for textures under Assets/APEX/Resources.
+        /// The repo does not commit .meta files (CI regenerates them), so Unity defaults
+        /// every texture to "Default, sRGB on" — which corrupts normal maps. Any texture
+        /// whose name contains "Normal" is imported as a true Normal map (linear, BC5/DXT5n).
+        /// All four normal-map assets now store linear-encoded data.
+        /// </summary>
+        [MenuItem("Tools/APEX/6 Fix Texture Imports", false, 42)]
+        public static void FixTextureImports()
+        {
+            int fixedCount = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/APEX/Resources" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                string file = System.IO.Path.GetFileNameWithoutExtension(path);
+                if (file.IndexOf("Normal", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (importer == null) continue;
+                if (importer.textureType == TextureImporterType.NormalMap && !importer.sRGBTexture) continue;
+                importer.textureType = TextureImporterType.NormalMap;
+                importer.sRGBTexture = false;
+                importer.SaveAndReimport();
+                fixedCount++;
+            }
+            Debug.Log($"[APEX] Texture imports fixed (normal maps set to NormalMap type): {fixedCount}.");
+        }
+
         public static void BuildAndroidAPK()
         {
+            FixTextureImports();
             FixConceptCarMaterials();
             FixImportedCarMaterials();
             BuildScenes();

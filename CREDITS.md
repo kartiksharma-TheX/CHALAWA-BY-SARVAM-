@@ -18,14 +18,15 @@
 - Source: ambientcg.com/a/Asphalt033 (via the zuujis-cc0 GitHub mirror, used directly from codeload tarball)
 - Modifications by Apex Interactive: 1024px downsize, composited worn lane
   markings (solid edge lines, dashed double-yellow centre, wheel-track wear) into the
-  albedo; normal map pre-encoded for Unity's default sRGB import.
+  albedo; normal map stored linear and imported as a Unity Normal map
+  (FixTextureImports runs in the CI build).
 
 **Carbon fibre ("Textures/CarbonFiber/*") — BabylonJS Assets "ClearCoatShaderBall"**
 - Author: BabylonJS / Khronos Group community (Substance-generated PBR maps)
 - License: **Creative Commons Attribution 4.0 International (CC BY 4.0)**
 - Source: BabylonJS/Assets, `meshes/ClearCoatShaderBall/`
 - Used for: procedural vehicle splitters, wings, diffusers (subtle 2x2 twill weave).
-- Modification: normal map pre-encoded for Unity's default sRGB import.
+- Modification: none; linear-encoded BC5/DXT5n normal via Normal-map importer.
 
 **6 racing cars ("Models/ImportedCars/*") — zuujis CC0 racing pack**
 - Author: Zuujis (original 3D racing cars)
@@ -55,8 +56,8 @@
 - Used for: worn asphalt repair-patch decals + faded yellow road markings
   (box-junction crosshatch, lane-use arrow, shoulder hatch) scattered on the road ribbon.
 - Modifications by Apex Interactive: alpha-composited colour × opacity; RoadLines019A stencil
-  sheet cropped into individual markings (`tools/assets`, in-repo Python); normal map green
-  channel flipped DX → Unity (OpenGL) convention; marked transparent, no depth write.
+  sheet cropped into individual markings; normal map green channel flipped DX → Unity
+  (OpenGL) convention and stored linear (Normal-map importer in CI build); transparent, no depth write.
 
 ## Original works
 
