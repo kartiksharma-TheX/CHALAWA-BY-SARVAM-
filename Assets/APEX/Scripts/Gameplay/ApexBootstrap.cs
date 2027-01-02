@@ -204,7 +204,7 @@ namespace Apex.Gameplay
             catch (Exception ex) { Debug.LogWarning($"[ApexBootstrap] Audio volumes apply failed: {ex.Message}"); }
 
             if (_canvas != null) Destroy(_canvas.gameObject); // overlay is a root DontDestroyOnLoad object
-            Destroy(gameObject); // bootstrap object should not persist into gameplay
+            if (this != null) Destroy(gameObject); // already gone when this fires from the async scene-load callback (single-mode load unloads us) — fake-null check avoids MissingReferenceException
         }
     }
 }
