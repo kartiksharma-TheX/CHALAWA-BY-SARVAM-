@@ -269,7 +269,9 @@ namespace Apex.UI
                 "Vehicle models are original works generated for this project, with one exception:\n" +
                 "APEX CONCEPT ONE — \"Car Concept\" by Eric Chadwick / Darmstadt Graphics Group GmbH,\n" +
                 "CC BY 4.0 · Khronos glTF Sample Assets · based on a public-domain model by Unity Fan.\n" +
-                "Modifications: converted GLB→OBJ, plate badge texture replaced with original APEX branding.\n\n" +
+                "Modifications: converted GLB→OBJ, plate badge texture replaced with original APEX branding.\n" +
+                "Carbon fibre weave maps — BabylonJS Assets (ClearCoatShaderBall), CC BY 4.0.\n" +
+                "Road surface — ambientCG Asphalt033 scans (CC0), composite lane markings by Apex Interactive.\n\n" +
                 "Fonts & UI\nSystem fonts · original interface\n\n" +
                 "Special Thanks\nThe racing community\n\n" +
                 "© 2027 Apex Interactive. All rights reserved.",

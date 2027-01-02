@@ -12,6 +12,21 @@
   Khronos plate texture, materials remapped to URP/Lit with tuned PBR factors.
 - This attribution also appears in-game (SETTINGS → CREDITS).
 
+**Road surface ("RoadAsphalt*") — ambientCG Asphalt033**
+- Author: ambientCG (asphalt photos + PBR maps)
+- License: **CC0 1.0 Universal (public domain)** — no attribution required, listed here anyway
+- Source: ambientcg.com/a/Asphalt033 (via the zuujis-cc0 GitHub mirror, used directly from codeload tarball)
+- Modifications by Apex Interactive: 1024px downsize, composited worn lane
+  markings (solid edge lines, dashed double-yellow centre, wheel-track wear) into the
+  albedo; normal map pre-encoded for Unity's default sRGB import.
+
+**Carbon fibre ("Textures/CarbonFiber/*") — BabylonJS Assets "ClearCoatShaderBall"**
+- Author: BabylonJS / Khronos Group community (Substance-generated PBR maps)
+- License: **Creative Commons Attribution 4.0 International (CC BY 4.0)**
+- Source: BabylonJS/Assets, `meshes/ClearCoatShaderBall/`
+- Used for: procedural vehicle splitters, wings, diffusers (subtle 2x2 twill weave).
+- Modification: normal map pre-encoded for Unity's default sRGB import.
+
 ## Original works
 
 - All vehicle models except the above (generated procedurally by `ApexMeshFactory`)

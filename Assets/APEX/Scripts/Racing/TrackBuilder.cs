@@ -134,9 +134,36 @@ namespace Apex.Racing
             collider.sharedMesh = mesh; // drivable surface — without this cars fall through elevated sections
 
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
-            mat.color = def.roadTint;
-            mat.mainTexture = GenerateAsphaltTexture();
-            mat.mainTexture.wrapMode = TextureWrapMode.Repeat;
+            var albedo = Resources.Load<Texture2D>("Textures/Road/RoadAsphaltAlbedo");
+            if (albedo != null)
+            {
+                // Photoscanned ambientCG asphalt (CC0). UV.v already repeats every 8 m of track.
+                albedo.wrapMode = TextureWrapMode.Repeat;
+                albedo.anisoLevel = 4;
+                mat.mainTexture = albedo;
+                mat.color = Color.Lerp(Color.white, def.roadTint, 0.35f);
+                // Constant mesosurface response: photoscanned albedo + real normal do the heavy lifting.
+                mat.SetFloat("_Metallic", 0.05f);
+                mat.SetFloat("_Smoothness", 0.46f);
+
+                var normal = Resources.Load<Texture2D>("Textures/Road/RoadAsphaltNormal");
+                if (normal != null)
+                {
+                    normal.wrapMode = TextureWrapMode.Repeat;
+                    normal.anisoLevel = 4;
+                    mat.EnableKeyword("_NORMALMAP");
+                    mat.SetTexture("_BumpMap", normal);
+                    mat.SetFloat("_BumpScale", 1.15f);
+                }
+
+            }
+            else
+            {
+                // Fallback: procedural asphalt tile with dashed lane lines.
+                mat.color = def.roadTint;
+                mat.mainTexture = GenerateAsphaltTexture();
+                mat.mainTexture.wrapMode = TextureWrapMode.Repeat;
+            }
             mr.sharedMaterial = mat;
             return go;
         }

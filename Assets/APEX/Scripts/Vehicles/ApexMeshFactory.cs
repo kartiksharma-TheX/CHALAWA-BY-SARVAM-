@@ -48,8 +48,27 @@ namespace Apex.Vehicles
 
             var carbonMat = new Material(FindShader()) { name = "ApexCarbon" };
             carbonMat.color = new Color(0.055f, 0.055f, 0.06f);
-            carbonMat.SetFloat("_Metallic", 0.35f);
-            carbonMat.SetFloat("_Smoothness", 0.35f);
+            carbonMat.SetFloat("_Metallic", 0.55f);
+            carbonMat.SetFloat("_Smoothness", 0.62f);
+            var carbonBase = Resources.Load<Texture2D>("Textures/CarbonFiber/CarbonFiber_basecolor");
+            if (carbonBase != null)
+            {
+                carbonBase.wrapMode = TextureWrapMode.Repeat;
+                carbonBase.anisoLevel = 4;
+                carbonMat.mainTexture = carbonBase;
+                carbonMat.mainTextureScale = new Vector2(10f, 10f); // tight 2x2 twill weave
+                carbonMat.color = new Color(0.85f, 0.85f, 0.88f);
+                var carbonNormal = Resources.Load<Texture2D>("Textures/CarbonFiber/CarbonFiber_normal");
+                if (carbonNormal != null)
+                {
+                    carbonNormal.wrapMode = TextureWrapMode.Repeat;
+                    carbonNormal.anisoLevel = 4;
+                    carbonMat.EnableKeyword("_NORMALMAP");
+                    carbonMat.SetTexture("_BumpMap", carbonNormal);
+                    carbonMat.SetTextureScale("_BumpMap", new Vector2(10f, 10f)); // match albedo tiling
+                    carbonMat.SetFloat("_BumpScale", 0.8f);
+                }
+            }
 
             var glassMat = new Material(FindShader()) { name = "ApexGlass" };
             glassMat.color = new Color(0.03f, 0.035f, 0.045f);
