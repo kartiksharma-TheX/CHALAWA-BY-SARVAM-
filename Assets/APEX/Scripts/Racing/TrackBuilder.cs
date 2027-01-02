@@ -314,14 +314,16 @@ namespace Apex.Racing
                 Place(arrowMat, t, lateral, 2.2f, yaw, "DecalMarkArrow");
             }
 
-            // Chevron hatch blocks: at the road edges, like painted shoulder warnings.
+            // Chevron hatch blocks: at the road edges, aligned with the road like painted shoulder warnings.
             const int hatchCount = 8;
             for (int i = 0; i < hatchCount; i++)
             {
                 float t = Mathf.Repeat((i * 0.118f) + 0.045f + ((float)rng.NextDouble() - 0.5f) * 0.02f, 1f);
+                Vector3 tang = spline.Tangent(t).normalized;
+                float yaw = Mathf.Atan2(tang.x, tang.z) * Mathf.Rad2Deg + 180f + ((float)rng.NextDouble() - 0.5f) * 8f;
                 float lateral = (i % 2 == 0 ? -1f : 1f) * (halfRoad - 0.55f);
                 float size = 1.9f + (float)rng.NextDouble() * 0.9f;
-                Place(hatchMat, t, lateral, size, (float)rng.NextDouble() * 8f - 4f, "DecalMarkHatch");
+                Place(hatchMat, t, lateral, size, yaw, "DecalMarkHatch");
             }
             return root;
         }
