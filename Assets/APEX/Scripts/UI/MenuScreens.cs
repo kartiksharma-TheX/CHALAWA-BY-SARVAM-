@@ -84,25 +84,73 @@ namespace Apex.UI
             Header(panel, "WORLD TOUR — SELECT DESTINATION", ui);
 
             var progression = SafeProgression();
-            int idx = 0;
-            foreach (var def in TrackCatalog.All)
+            var defs = TrackCatalog.All;
+            int cols = 4;
+            const float cardW = 420f, cardH = 360f, gapX = 40f, gapY = 46f;
+            float startX = -1.5f * (cardW + gapX);
+            for (int idx = 0; idx < defs.Count; idx++)
             {
-                int row = idx / 2, col = idx % 2;
-                float x = (col == 0 ? -480f : 480f);
-                float yPos = 240f - row * 210f;
-                bool unlocked = progression == null || progression.Profile.level >= 1; // maps open from the start; cars gate by level
-                var btn = panel.AddButton(def.id, def.displayName.ToUpper(),
-                    new Vector2(x, yPos), new Vector2(880f, 150f),
-                    unlocked ? () => ui.ShowScreen(BuildEventSelect(ui, def), pushBack: true) : (Action)null,
-                    new Color(0.09f, 0.09f, 0.13f), 30);
-                var sub = panel.AddText(def.id + "Sub", $"META: {def.weather}  ·  REC RATING {def.recommendedRating}", 18,
-                    TextAnchor.MiddleCenter, new Color(0.6f, 0.6f, 0.68f));
-                SetAnchor((RectTransform)sub.transform, new Vector2(0.5f, 0.5f), false);
-                Anchor((RectTransform)panel.GameObject.transform, (RectTransform)sub.transform, new Vector2(0.5f, 0.5f), new Vector2(x, yPos - 44f), new Vector2(840f, 34f));
-                idx++;
+                var def = defs[idx];
+                int row = idx / cols, col = idx % cols;
+                float x = startX + col * (cardW + gapX);
+                float yPos = 132f - row * (cardH + gapY);
+                BuildMapCard(panel, ui, def, progression, row, col, x, yPos, cardW, cardH);
             }
             BackButton(panel, ui, new Vector2(0.5f, 0.055f));
             return panel.GameObject;
+        }
+
+        private static void BuildMapCard(Panel panel, UIManager ui, TrackDefinition def,
+            ProgressionService progression, int row, int col, float x, float yPos, float cardW, float cardH)
+        {
+            bool unlocked = progression == null || progression.Profile.level >= 1; // maps open from the start; cars gate by level
+
+            var artTex = Resources.Load<Texture2D>("Art/maps/" + def.id);
+            var cardGo = new GameObject("MapCard_" + def.id, typeof(RectTransform), typeof(RawImage), typeof(Button));
+            cardGo.transform.SetParent(panel.GameObject.transform, false);
+            var crt = (RectTransform)cardGo.transform;
+            crt.anchorMin = new Vector2(0.5f, 0.5f);
+            crt.anchorMax = new Vector2(0.5f, 0.5f);
+            crt.sizeDelta = new Vector2(cardW, cardH);
+            crt.anchoredPosition = new Vector2(x, yPos);
+            var raw = cardGo.GetComponent<RawImage>();
+            raw.texture = artTex;
+            raw.color = unlocked ? Color.white : new Color(0.35f, 0.35f, 0.4f, 1f);
+            raw.raycastTarget = true;
+            var btn = cardGo.GetComponent<Button>();
+            btn.targetGraphic = raw;
+            if (unlocked) btn.onClick.AddListener(() => ui.ShowScreen(BuildEventSelect(ui, def), pushBack: true));
+            else btn.interactable = false;
+            var colors = btn.colors;
+            colors.highlightedColor = new Color(1.25f, 1.25f, 1.25f, 1f);
+            colors.pressedColor = new Color(0.75f, 0.75f, 0.75f, 1f);
+            btn.colors = colors;
+
+            // Bottom scrim for text legibility.
+            var scrimGo = new GameObject("Scrim", typeof(RectTransform), typeof(Image));
+            scrimGo.transform.SetParent(cardGo.transform, false);
+            var srt = (RectTransform)scrimGo.transform;
+            srt.anchorMin = new Vector2(0f, 0f); srt.anchorMax = new Vector2(1f, 0.34f);
+            srt.offsetMin = Vector2.zero; srt.offsetMax = Vector2.zero;
+            scrimGo.GetComponent<Image>().color = new Color(0.02f, 0.02f, 0.04f, 0.72f);
+            scrimGo.GetComponent<Image>().raycastTarget = false;
+
+            var name = panel.AddText(def.id + "Name", def.displayName.ToUpper(), 26, TextAnchor.MiddleCenter,
+                Color.white, FontStyle.Bold);
+            name.transform.SetParent(cardGo.transform, false);
+            var nrt = (RectTransform)name.transform;
+            nrt.anchorMin = new Vector2(0.06f, 0.14f); nrt.anchorMax = new Vector2(0.94f, 0.30f);
+            nrt.offsetMin = Vector2.zero; nrt.offsetMax = Vector2.zero;
+            name.raycastTarget = false;
+            name.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            var meta = panel.AddText(def.id + "Meta", $"REC {def.recommendedRating}  ·  {def.weather}", 17,
+                TextAnchor.MiddleCenter, new Color(0.78f, 0.78f, 0.85f));
+            meta.transform.SetParent(cardGo.transform, false);
+            var mrt = (RectTransform)meta.transform;
+            mrt.anchorMin = new Vector2(0.06f, 0.035f); mrt.anchorMax = new Vector2(0.94f, 0.135f);
+            mrt.offsetMin = Vector2.zero; mrt.offsetMax = Vector2.zero;
+            meta.raycastTarget = false;
         }
 
         public static GameObject BuildEventSelect(UIManager ui, TrackDefinition track)
