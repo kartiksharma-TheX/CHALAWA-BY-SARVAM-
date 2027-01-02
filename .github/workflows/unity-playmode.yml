@@ -119,7 +119,7 @@ jobs:
               PRC=$?
               echo "prepare rc=$PRC"
               if [ "$PRC" -ne 0 ]; then exit "$PRC"; fi
-              unity-editor -batchmode -nographics -quit \
+              unity-editor -batchmode -nographics \
                 -projectPath /project \
                 -runTests -testPlatform PlayMode -testResults /project/playmode-results.xml \
                 -logFile /project/PlayMode-ci.log
@@ -131,6 +131,11 @@ jobs:
           set -e
           echo "::notice::checkpoint: docker run rc=$RC"
           head -5 docker-out.log | sed 's/^/::notice::out: /' || true
+          grep -E "prepare rc=|tests rc=|\[APEX\] Boot smoke|Tests run|test run|NUnit results" docker-out.log | sed 's/^/::notice::tail: /' || true
+          tail -3 docker-out.log | tr '\n' '|' | cut -c1-1500 | sed 's/^/::notice::end: /' || true
+          if [ "$RC" -eq 0 ]; then
+            echo "::notice::container logs: SmokeSetup=$(wc -c < SmokeSetup-ci.log 2>/dev/null || echo missing)B PlayMode=$(wc -c < PlayMode-ci.log 2>/dev/null || echo missing)B"
+          fi
           if [ "$RC" -ne 0 ]; then
             echo "::error::docker run failed (rc=$RC). Container stderr tail:"
             tail -8 docker-err.log 2>/dev/null | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::err: /' || true
@@ -165,6 +170,11 @@ jobs:
             grep -oE '<(failure|message)[^>]*>[^<]*</(failure|message)>' playmode-results.xml | head -5 | sed 's/^/::error::MSG=/' || true
           else
             echo "::error::playmode-results.xml missing — tests likely failed to launch (see failure annotations above)"
+            ls -la SmokeSetup-ci.log PlayMode-ci.log smoke_menu.png 2>&1 | sed 's/^/::error::exists: /' || true
+            if [ -f PlayMode-ci.log ]; then
+              tail -20 PlayMode-ci.log | tr '\n' '|' | cut -c1-1200 | sed 's/^/::error::playmode-tail: /' || true
+            fi
+            exit 1
           fi
           grep -m5 "\[SMOKE\]" PlayMode-ci.log 2>/dev/null | sed 's/^/::notice::SMOKE=/' || true
 
