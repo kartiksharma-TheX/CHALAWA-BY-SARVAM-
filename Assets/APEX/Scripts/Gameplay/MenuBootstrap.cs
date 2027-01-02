@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using Apex.Core;
 using Apex.Vehicles;
@@ -17,6 +18,24 @@ namespace Apex.Gameplay
 
         private void Start()
         {
+            try
+            {
+                StartMenu();
+            }
+            catch (Exception ex)
+            {
+                // Never leave the player on a black screen — show a readable error + fallback.
+                Debug.LogError($"[MenuBootstrap] Menu failed to build: {ex}");
+                BuildFallbackErrorUI(ex);
+            }
+        }
+
+        private void StartMenu()
+        {
+            // Belt and braces: if the bootstrap overlay survived scene unload, remove it here.
+            var staleOverlay = GameObject.Find("BootOverlay");
+            if (staleOverlay != null) Destroy(staleOverlay);
+
             ApexPostFx.Ensure();
             if (!ServiceLocator.TryResolve<ProgressionService>(out var progression))
             {
@@ -174,6 +193,33 @@ namespace Apex.Gameplay
                 return true;
             };
             Apex.UI.GarageNavigator.Factory = (ui, pushBack) => Apex.UI.GarageScreen.Build(ui, pushBack);
+        }
+
+        private void BuildFallbackErrorUI(Exception ex)
+        {
+            var camGo = new GameObject("FallbackCamera", typeof(Camera));
+            camGo.tag = "MainCamera";
+            camGo.transform.position = new Vector3(0f, 1f, -4f);
+            camGo.AddComponent<AudioListener>();
+
+            var canvasGo = new GameObject("FallbackCanvas", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler), typeof(UnityEngine.UI.GraphicRaycaster));
+            var bg = new GameObject("Bg", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            bg.transform.SetParent(canvasGo.transform, false);
+            var br = (RectTransform)bg.transform;
+            br.anchorMin = Vector2.zero; br.anchorMax = Vector2.one; br.offsetMin = Vector2.zero; br.offsetMax = Vector2.zero;
+            bg.GetComponent<UnityEngine.UI.Image>().color = new Color(0.02f, 0.02f, 0.03f);
+
+            var txtGo = new GameObject("Error", typeof(RectTransform), typeof(UnityEngine.UI.Text));
+            txtGo.transform.SetParent(canvasGo.transform, false);
+            var tr = (RectTransform)txtGo.transform;
+            tr.anchorMin = new Vector2(0.5f, 0.5f); tr.anchorMax = new Vector2(0.5f, 0.5f);
+            tr.sizeDelta = new Vector2(1100f, 700f); tr.anchoredPosition = Vector2.zero;
+            var t = txtGo.GetComponent<UnityEngine.UI.Text>();
+            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            t.text = "MENU FAILED TO LOAD\n\n" + ex.Message + "\n\nPlease restart the app. Screenshot this and share it if it repeats.";
+            t.alignment = TextAnchor.MiddleCenter;
+            t.fontSize = 26;
+            t.color = new Color(1f, 0.6f, 0.35f);
         }
 
         private void Update()

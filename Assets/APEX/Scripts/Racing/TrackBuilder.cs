@@ -38,6 +38,8 @@ namespace Apex.Racing
             road.transform.SetParent(root.transform, false);
             var decals = BuildRoadDecals(def, spline);
             if (decals != null) decals.transform.SetParent(root.transform, false);
+            BuildImportedProps(def, spline, root.transform);
+            BuildViaductPillars(def, spline, root.transform);
             var walls = BuildBarriers(def, spline);
             walls.transform.SetParent(root.transform, false);
             BuildStartGantry(def, spline, root.transform);
@@ -240,6 +242,156 @@ namespace Apex.Racing
             }
             mr.sharedMaterial = mat;
             return go;
+        }
+
+        /// <summary>
+        /// Places CC0 Poly Haven photogrammetry props per map: concrete barriers, utility
+        /// cabinets, manhole covers, tyre stacks, pit dressing (roller shutter, tarp car) and
+        /// generators. Consistent with the primitive prop kit otherwise (spline-aligned, y = spline).
+        /// All props are converted in-repo (tools/assets/gltf2objtex.py) and remapped to URP/Lit
+        /// at runtime by ApexPropFactory.
+        /// </summary>
+        private static void BuildImportedProps(TrackDefinition def, RacingSpline spline, Transform parent)
+        {
+            var rng = new System.Random(def.id.GetHashCode() ^ 0x51de);
+            float half = def.roadWidth * 0.5f;
+            float barrier = def.barrierOffset;
+
+            void Place(string id, float t, float lateral, bool faceRoad = false, float yawOffset = 0f, float yLift = 0f)
+            {
+                var prop = ApexPropFactory.Create(id, null);
+                if (prop == null) return;
+                t = Mathf.Repeat(t, 1f);
+                Vector3 c = spline.Sample(t);
+                Vector3 tang = spline.Tangent(t).normalized;
+                Vector3 right = Vector3.Cross(Vector3.up, tang).normalized;
+                float yaw;
+                if (faceRoad)
+                    yaw = Mathf.Atan2(-right.x * Mathf.Sign(lateral), -right.z * Mathf.Sign(lateral)) * Mathf.Rad2Deg;
+                else
+                    yaw = Mathf.Atan2(tang.x, tang.z) * Mathf.Rad2Deg + 90f + yawOffset;
+                prop.transform.SetParent(parent, true);
+                prop.transform.position = c + right * lateral + Vector3.up * (c.y + yLift);
+                prop.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            }
+
+            void TyreStack(float t, float lateral)
+            {
+                for (int i = 0; i < 3; i++)
+                    Place("old_tyre", t, lateral, yawOffset: (float)rng.NextDouble() * 360f, yLift: i * 0.17f);
+            }
+
+            void Manholes(int count)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    float t = (i + 0.5f) / count + ((float)rng.NextDouble() - 0.5f) / count;
+                    float lateral = ((float)rng.NextDouble() * 2f - 1f) * Mathf.Max(0.3f, half - 1.6f);
+                    Place("water_manhole_cover", t, lateral, yawOffset: (float)rng.NextDouble() * 360f, yLift: 0.03f);
+                }
+            }
+
+            void ConcreteBarriers(string id, int count, float phase)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    float t = phase + i * (0.9f / count);
+                    Place(id, t, (i % 2 == 0 ? 1f : -1f) * (half + 0.45f));
+                }
+            }
+
+            switch (def.map)
+            {
+                case MapId.TokyoNeonDistrict:
+                    TyreStack(0.18f, barrier - 1.3f);
+                    TyreStack(0.44f, -(barrier - 1.4f));
+                    TyreStack(0.70f, barrier - 1.2f);
+                    Place("utility_box_01", 0.27f, barrier + 1.1f);
+                    Place("power_box_01", 0.53f, -(barrier + 1.0f));
+                    Place("power_box_01", 0.81f, barrier + 1.2f);
+                    Place("covered_car", 0.88f, -(barrier + 2.6f), faceRoad: true);
+                    Place("rollershutter_door", 0.36f, -(barrier + 1.9f), faceRoad: true);
+                    Place("rusted_wheel_rim_01", 0.18f, barrier - 1.6f, yawOffset: 15f);
+                    Place("rusted_wheel_rim_01", 0.47f, -(barrier - 1.5f), yawOffset: 190f);
+                    Manholes(6);
+                    break;
+                case MapId.LondonNightCircuit:
+                    Place("utility_box_01", 0.20f, barrier + 1.0f);
+                    Place("utility_box_01", 0.62f, -(barrier + 1.1f));
+                    Place("power_box_01", 0.42f, barrier + 1.1f);
+                    Place("power_box_01", 0.86f, -(barrier + 1.0f));
+                    Place("rollershutter_door", 0.32f, barrier + 1.9f, faceRoad: true);
+                    Manholes(6);
+                    break;
+                case MapId.IndustrialNightRun:
+                    Place("rollershutter_door", 0.22f, barrier + 1.9f, faceRoad: true);
+                    Place("rollershutter_door", 0.58f, -(barrier + 1.9f), faceRoad: true);
+                    Place("power_box_01", 0.12f, -(barrier + 1.0f));
+                    Place("power_box_01", 0.47f, barrier + 1.0f);
+                    Place("power_box_01", 0.79f, -(barrier + 1.1f));
+                    Place("utility_box_01", 0.34f, barrier + 1.1f);
+                    Place("utility_box_01", 0.90f, barrier + 1.0f);
+                    Place("portable_generator", 0.66f, barrier + 2.2f, faceRoad: true);
+                    Place("rusted_wheel_rim_01", 0.13f, -(barrier - 1.4f), yawOffset: 75f);
+                    Place("concrete_road_barrier", 0.30f, barrier + 1.4f);
+                    Place("concrete_road_barrier", 0.50f, -(barrier + 1.4f));
+                    break;
+                case MapId.MiamiCoastline:
+                    Place("fire_hydrant", 0.18f, half - 0.6f);
+                    Place("fire_hydrant", 0.74f, -(half - 0.6f));
+                    Manholes(4);
+                    Place("covered_car", 0.50f, -(barrier + 2.7f), faceRoad: true);
+                    Place("portable_generator", 0.36f, barrier + 2.1f, faceRoad: true);
+                    break;
+                case MapId.DubaiDesertHighway:
+                    ConcreteBarriers("concrete_road_barrier_02", 8, 0.06f);
+                    Place("power_box_01", 0.40f, barrier + 1.1f);
+                    Place("utility_box_01", 0.72f, -(barrier + 1.1f));
+                    break;
+                case MapId.AlpineMountainPass:
+                    ConcreteBarriers("concrete_road_barrier", 6, 0.08f);
+                    Place("utility_box_01", 0.50f, -(barrier + 1.0f));
+                    break;
+                case MapId.ItalianCoast:
+                    ConcreteBarriers("concrete_road_barrier_02", 4, 0.12f);
+                    Place("utility_box_01", 0.30f, barrier + 1.1f);
+                    break;
+                case MapId.HyperloopGrandCircuit:
+                    ConcreteBarriers("concrete_road_barrier", 6, 0.09f);
+                    Place("portable_generator", 0.28f, barrier + 2.0f, faceRoad: true);
+                    Place("portable_generator", 0.62f, -(barrier + 2.0f), faceRoad: true);
+                    Place("power_box_01", 0.45f, barrier + 1.1f);
+                    Place("power_box_01", 0.80f, -(barrier + 1.1f));
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Where the spline climbs, drops concrete viaduct pillars down to the flat ground so the
+        /// elevated road reads as a real elevated highway instead of floating geometry.
+        /// </summary>
+        private static void BuildViaductPillars(TrackDefinition def, RacingSpline spline, Transform parent)
+        {
+            var mat = Mat(new Color(0.40f, 0.40f, 0.42f));
+            float step = 16f / Mathf.Max(1f, spline.Length);
+            for (float t = 0f; t < 1f; t += step)
+            {
+                Vector3 c = spline.Sample(t);
+                if (c.y < 1.6f) continue;
+                Vector3 tang = spline.Tangent(t).normalized;
+                Vector3 right = Vector3.Cross(Vector3.up, tang).normalized;
+                foreach (float side in new[] { -def.roadWidth * 0.34f, def.roadWidth * 0.34f })
+                {
+                    var p = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    p.name = "ViaductPillar";
+                    DestroyCollider(p);
+                    p.transform.SetParent(parent, false);
+                    float h = c.y + 0.3f;
+                    p.transform.position = c + right * side + Vector3.up * (h * 0.5f - 0.25f);
+                    p.transform.localScale = new Vector3(1.1f, h * 0.5f, 1.1f);
+                    p.GetComponent<Renderer>().sharedMaterial = mat;
+                }
+            }
         }
 
         /// <summary>

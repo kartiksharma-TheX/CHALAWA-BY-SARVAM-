@@ -1,0 +1,18 @@
+{
+ "materials": [
+  {
+   "name": "utility_box_01",
+   "baseColor": [
+    1,
+    1,
+    1
+   ],
+   "diff": "textures/utility_box_01_diff_1k.jpg",
+   "normal": "textures/utility_box_01_nor_gl_1k.jpg",
+   "emission": null,
+   "metallicFactor": null,
+   "roughnessFactor": null,
+   "gloss": "textures/utility_box_01_metallicGloss.png"
+  }
+ ]
+}

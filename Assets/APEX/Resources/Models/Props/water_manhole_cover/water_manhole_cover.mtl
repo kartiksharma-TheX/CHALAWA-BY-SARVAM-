@@ -1,0 +1,8 @@
+newmtl water_manhole_cover
+Kd 1.000 1.000 1.000
+Ka 0.0 0.0 0.0
+Ks 0.1 0.1 0.1
+Ns 32.0
+map_Kd textures/water_manhole_cover_diff_1k.jpg
+map_Bump textures/water_manhole_cover_nor_gl_1k.jpg
+

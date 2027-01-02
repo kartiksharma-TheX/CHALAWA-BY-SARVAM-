@@ -323,12 +323,23 @@ namespace Apex.Editor
                 string file = System.IO.Path.GetFileNameWithoutExtension(path);
                 bool looksNormal = file.IndexOf("Normal", StringComparison.OrdinalIgnoreCase) >= 0
                                    || file.IndexOf("_nor_", StringComparison.OrdinalIgnoreCase) >= 0;
-                if (!looksNormal) continue;
+                bool looksGloss = file.IndexOf("metallicGloss", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (!looksNormal && !looksGloss) continue;
                 var importer = AssetImporter.GetAtPath(path) as TextureImporter;
                 if (importer == null) continue;
-                if (importer.textureType == TextureImporterType.NormalMap && !importer.sRGBTexture) continue;
-                importer.textureType = TextureImporterType.NormalMap;
-                importer.sRGBTexture = false;
+                if (looksNormal)
+                {
+                    if (importer.textureType == TextureImporterType.NormalMap && !importer.sRGBTexture) continue;
+                    importer.textureType = TextureImporterType.NormalMap;
+                    importer.sRGBTexture = false;
+                }
+                else
+                {
+                    // metallicGloss packs metallic (R) + smoothness (A): linear data, Default type.
+                    if (importer.textureType == TextureImporterType.Default && !importer.sRGBTexture) continue;
+                    importer.textureType = TextureImporterType.Default;
+                    importer.sRGBTexture = false;
+                }
                 importer.SaveAndReimport();
                 fixedCount++;
             }

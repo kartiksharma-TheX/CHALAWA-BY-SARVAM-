@@ -1,0 +1,32 @@
+{
+ "materials": [
+  {
+   "name": "rollershutter_door",
+   "baseColor": [
+    1,
+    1,
+    1
+   ],
+   "diff": "textures/rollershutter_door_diff_1k.jpg",
+   "normal": "textures/rollershutter_door_nor_gl_1k.jpg",
+   "emission": null,
+   "metallicFactor": null,
+   "roughnessFactor": null,
+   "gloss": "textures/rollershutter_door_metallicGloss.png"
+  },
+  {
+   "name": "rollershutter_door_graffiti",
+   "baseColor": [
+    1,
+    1,
+    1
+   ],
+   "diff": "textures/rollershutter_door_graffiti_diff_1k.jpg",
+   "normal": "textures/rollershutter_door_nor_gl_1k.jpg",
+   "emission": null,
+   "metallicFactor": null,
+   "roughnessFactor": null,
+   "gloss": "textures/rollershutter_door_metallicGloss.png"
+  }
+ ]
+}

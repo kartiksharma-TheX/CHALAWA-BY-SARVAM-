@@ -1,0 +1,18 @@
+{
+ "materials": [
+  {
+   "name": "water_manhole_cover",
+   "baseColor": [
+    1,
+    1,
+    1
+   ],
+   "diff": "textures/water_manhole_cover_diff_1k.jpg",
+   "normal": "textures/water_manhole_cover_nor_gl_1k.jpg",
+   "emission": null,
+   "metallicFactor": null,
+   "roughnessFactor": null,
+   "gloss": "textures/water_manhole_cover_metallicGloss.png"
+  }
+ ]
+}

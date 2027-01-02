@@ -1,0 +1,18 @@
+{
+ "materials": [
+  {
+   "name": "rusted_wheel_rim_01",
+   "baseColor": [
+    1,
+    1,
+    1
+   ],
+   "diff": "textures/rusted_wheel_rim_01_diff_1k.jpg",
+   "normal": "textures/rusted_wheel_rim_01_nor_gl_1k.jpg",
+   "emission": null,
+   "metallicFactor": 0,
+   "roughnessFactor": null,
+   "gloss": "textures/rusted_wheel_rim_01_metallicGloss.png"
+  }
+ ]
+}
