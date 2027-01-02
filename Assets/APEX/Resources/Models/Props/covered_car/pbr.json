@@ -1,0 +1,32 @@
+{
+ "materials": [
+  {
+   "name": "covered_car",
+   "baseColor": [
+    1,
+    1,
+    1
+   ],
+   "diff": "textures/covered_car_diff_2k.jpg",
+   "normal": "textures/covered_car_nor_gl_2k.jpg",
+   "emission": null,
+   "metallicFactor": null,
+   "roughnessFactor": null,
+   "gloss": "textures/covered_car_metallicGloss.png"
+  },
+  {
+   "name": "covered_car",
+   "baseColor": [
+    1,
+    1,
+    1
+   ],
+   "diff": "textures/covered_car_diff_2k.jpg",
+   "normal": "textures/covered_car_nor_gl_2k.jpg",
+   "emission": null,
+   "metallicFactor": null,
+   "roughnessFactor": null,
+   "gloss": "textures/covered_car_metallicGloss.png"
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+# Spectral GT RS materials — flat Kd from glTF baseColorFactor (PBR factors live in-engine via ApplyImportedMaterials)
+newmtl Spectral Blue — Clearcoat
+Ka 0.0 0.0 0.0
+Kd 0.0120 0.0750 0.2300
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Smoked Smart Glass
+Ka 0.0 0.0 0.0
+Kd 0.0120 0.0300 0.0550
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Black Glass Display
+Ka 0.0 0.0 0.0
+Kd 0.0020 0.0040 0.0080
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Soft Touch Black
+Ka 0.0 0.0 0.0
+Kd 0.0080 0.0120 0.0170
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Machined Chrome
+Ka 0.0 0.0 0.0
+Kd 0.5300 0.6200 0.7200
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Midnight Blue — Shadow Panels
+Ka 0.0 0.0 0.0
+Kd 0.0060 0.0180 0.0550
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Carbon Fiber — Directional Weave
+Ka 0.0 0.0 0.0
+Kd 0.8000 0.8000 0.8000
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Badge Gold
+Ka 0.0 0.0 0.0
+Kd 0.5400 0.1600 0.0180
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Ice Blue Emission
+Ka 0.0 0.0 0.0
+Kd 0.0200 0.1800 0.8500
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Performance Rubber
+Ka 0.0 0.0 0.0
+Kd 0.0060 0.0080 0.0110
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Tire Sidewall Ink
+Ka 0.0 0.0 0.0
+Kd 0.0120 0.0140 0.0180
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Brushed Aluminum
+Ka 0.0 0.0 0.0
+Kd 0.1900 0.2300 0.2800
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Caliper Red
+Ka 0.0 0.0 0.0
+Kd 0.4200 0.0080 0.0120
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Carbon Leather
+Ka 0.0 0.0 0.0
+Kd 0.0280 0.0140 0.0180
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Cockpit Display
+Ka 0.0 0.0 0.0
+Kd 0.0050 0.0300 0.0650
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Burgundy Performance Leather
+Ka 0.0 0.0 0.0
+Kd 0.1700 0.0180 0.0220
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Indicator Amber
+Ka 0.0 0.0 0.0
+Kd 0.8000 0.1300 0.0050
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Headlamp White
+Ka 0.0 0.0 0.0
+Kd 0.6500 0.8600 1.0000
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Tail Lamp Red
+Ka 0.0 0.0 0.0
+Kd 0.7000 0.0120 0.0080
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Suspension Black
+Ka 0.0 0.0 0.0
+Kd 0.0120 0.0160 0.0240
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Engine Machined Metal
+Ka 0.0 0.0 0.0
+Kd 0.1600 0.1900 0.2400
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Suspension Spring
+Ka 0.0 0.0 0.0
+Kd 0.3400 0.3900 0.4600
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl Coolant Blue
+Ka 0.0 0.0 0.0
+Kd 0.0150 0.1600 0.4200
+Ks 0.2 0.2 0.2
+Ns 32.0

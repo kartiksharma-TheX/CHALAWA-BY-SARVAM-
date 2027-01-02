@@ -1,0 +1,60 @@
+newmtl paint
+Ka 0.0 0.0 0.0
+Kd 0.058 0.246 1.000
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl glass
+Ka 0.0 0.0 0.0
+Kd 0.019 0.038 0.056
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl trim
+Ka 0.0 0.0 0.0
+Kd 0.014 0.018 0.023
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl chrome
+Ka 0.0 0.0 0.0
+Kd 0.235 0.283 0.328
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl headlight
+Ka 0.0 0.0 0.0
+Kd 0.730 0.863 1.000
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl taillight
+Ka 0.0 0.0 0.0
+Kd 0.708 0.008 0.034
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl signal
+Ka 0.0 0.0 0.0
+Kd 0.982 0.328 0.033
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl tyre
+Ka 0.0 0.0 0.0
+Kd 0.016 0.019 0.023
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl rim
+Ka 0.0 0.0 0.0
+Kd 0.376 0.418 0.462
+Ks 0.2 0.2 0.2
+Ns 32.0
+
+newmtl interior
+Ka 0.0 0.0 0.0
+Kd 0.019 0.021 0.027
+Ks 0.2 0.2 0.2
+Ns 32.0
+

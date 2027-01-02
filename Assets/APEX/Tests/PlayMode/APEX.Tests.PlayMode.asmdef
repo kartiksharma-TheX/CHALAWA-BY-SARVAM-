@@ -1,0 +1,1 @@
+{"name": "APEX.Tests.PlayMode", "rootNamespace": "Apex.Tests", "references": ["APEX.Core", "APEX.Gameplay", "APEX.UI", "UnityEngine.UI"], "includePlatforms": [], "excludePlatforms": [], "optionalUnityReferences": ["TestAssemblies"], "allowUnsafeCode": false, "autoReferenced": false}

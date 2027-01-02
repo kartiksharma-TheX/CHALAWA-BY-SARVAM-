@@ -1,0 +1,611 @@
+[
+ {
+  "name": "Mechanical",
+  "baseColorFactor": [
+   0.05112205445766449,
+   0.05112205445766449,
+   0.05112205445766449,
+   1
+  ],
+  "metallicFactor": 1.0,
+  "roughnessFactor": 1.0,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": "Textures/tex_0.png",
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Glass",
+  "baseColorFactor": [
+   0.8,
+   0.8,
+   0.8,
+   1.0
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Material2",
+  "baseColorFactor": [
+   0.002932318253442645,
+   0.002932318253442645,
+   0.002932318253442645,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.8,
+  "emissiveFactor": [
+   1,
+   1,
+   1
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": "Textures/tex_3.png"
+ },
+ {
+  "name": "Interior 1",
+  "baseColorFactor": [
+   0.003697239328175783,
+   0.003697239328175783,
+   0.003697239328175783,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.4,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": "Textures/tex_4.png",
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Floormat",
+  "baseColorFactor": [
+   0.0012017396511510017,
+   0.0012017396511510017,
+   0.0012017396511510017,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.5,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": "Textures/tex_4.png",
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Hardware",
+  "baseColorFactor": [
+   0.2715774476528168,
+   0.2715774476528168,
+   0.2715774476528168,
+   1
+  ],
+  "metallicFactor": 1.0,
+  "roughnessFactor": 0.5,
+  "emissiveFactor": [
+   1,
+   1,
+   1
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": "Textures/tex_3.png"
+ },
+ {
+  "name": "Interior 3 Carmine",
+  "baseColorFactor": [
+   0.21576441824436188,
+   0.005,
+   0,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.4,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": "Textures/tex_4.png",
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Interior 2",
+  "baseColorFactor": [
+   0.003697239328175783,
+   0.003697239328175783,
+   0.003697239328175783,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.4,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": "Textures/tex_5.png",
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Dashboard",
+  "baseColorFactor": [
+   0.0012017396511510017,
+   0.0012017396511510017,
+   0.0012017396511510017,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.5,
+  "emissiveFactor": [
+   1,
+   0.259027361869812,
+   0
+  ],
+  "emissiveStrength": 3,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": "Textures/tex_6.png"
+ },
+ {
+  "name": "License",
+  "baseColorFactor": [
+   0.8,
+   0.8,
+   0.8,
+   1.0
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.8,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": "Textures/tex_3.png",
+  "normalTextureFile": null,
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Paint 2 Carmine",
+  "baseColorFactor": [
+   0.03775528281927109,
+   0.03775528281927109,
+   0.03775528281927109,
+   1
+  ],
+  "metallicFactor": 1.0,
+  "roughnessFactor": 0.3,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": "Textures/tex_7.png",
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Paint 1 Carmine",
+  "baseColorFactor": [
+   0.666,
+   0,
+   0,
+   1
+  ],
+  "metallicFactor": 1.0,
+  "roughnessFactor": 0.25,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": "Textures/tex_7.png",
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Signallight",
+  "baseColorFactor": [
+   0.0012017396511510017,
+   0.0012017396511510017,
+   0.0012017396511510017,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.5,
+  "emissiveFactor": [
+   0.8,
+   0.35,
+   0
+  ],
+  "emissiveStrength": 2,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Brakelight",
+  "baseColorFactor": [
+   0.0012017396511510017,
+   0.0012017396511510017,
+   0.0012017396511510017,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.5,
+  "emissiveFactor": [
+   0.7,
+   0,
+   0
+  ],
+  "emissiveStrength": 2,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Headlight",
+  "baseColorFactor": [
+   0.0012017396511510017,
+   0.0012017396511510017,
+   0.0012017396511510017,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.5,
+  "emissiveFactor": [
+   0.54179847240448,
+   0.737204909324646,
+   1
+  ],
+  "emissiveStrength": 10,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Mirror",
+  "baseColorFactor": [
+   0.8,
+   0.8,
+   0.8,
+   1.0
+  ],
+  "metallicFactor": 1.0,
+  "roughnessFactor": 0,
+  "emissiveFactor": [
+   1,
+   1,
+   1
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": "Textures/tex_3.png"
+ },
+ {
+  "name": "Brake",
+  "baseColorFactor": [
+   0.6523702144622803,
+   0,
+   0,
+   1
+  ],
+  "metallicFactor": 1.0,
+  "roughnessFactor": 0.2,
+  "emissiveFactor": [
+   1,
+   1,
+   1
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": "Textures/tex_3.png"
+ },
+ {
+  "name": "Disc",
+  "baseColorFactor": [
+   0.8,
+   0.8,
+   0.8,
+   1.0
+  ],
+  "metallicFactor": 1.0,
+  "roughnessFactor": 0.73,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": "Textures/tex_8.png",
+  "normalTextureFile": "Textures/tex_9.png",
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Tireside",
+  "baseColorFactor": [
+   0.8,
+   0.8,
+   0.8,
+   1.0
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.4,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": "Textures/tex_10.png",
+  "normalTextureFile": "Textures/tex_11.png",
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Tiretread",
+  "baseColorFactor": [
+   0.009021492674946783,
+   0.009021492674946783,
+   0.009021492674946783,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.6,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": "Textures/tex_12.png",
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Rim2",
+  "baseColorFactor": [
+   0.8,
+   0.8,
+   0.8,
+   1.0
+  ],
+  "metallicFactor": 1.0,
+  "roughnessFactor": 0.049,
+  "emissiveFactor": [
+   1,
+   1,
+   1
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": "Textures/tex_3.png"
+ },
+ {
+  "name": "Rim1",
+  "baseColorFactor": [
+   0.000992374261841178,
+   0.000992374261841178,
+   0.000992374261841178,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.4,
+  "emissiveFactor": [
+   1,
+   1,
+   1
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": "Textures/tex_3.png"
+ },
+ {
+  "name": "Paint 1 Pearl",
+  "baseColorFactor": [
+   0.5,
+   0.5,
+   0.5,
+   1
+  ],
+  "metallicFactor": 1.0,
+  "roughnessFactor": 0.35,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": "Textures/tex_7.png",
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Paint 1 Graphite",
+  "baseColorFactor": [
+   0.15,
+   0.15,
+   0.15,
+   1
+  ],
+  "metallicFactor": 1.0,
+  "roughnessFactor": 0.3,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Paint 2 Pearl",
+  "baseColorFactor": [
+   0.4,
+   0.4,
+   0.4,
+   1
+  ],
+  "metallicFactor": 1.0,
+  "roughnessFactor": 0.25,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Paint 2 Graphite",
+  "baseColorFactor": [
+   0.1,
+   0.1,
+   0.1,
+   1
+  ],
+  "metallicFactor": 1.0,
+  "roughnessFactor": 0.2,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": null,
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Interior 3 Pearl",
+  "baseColorFactor": [
+   0.98,
+   0.98,
+   0.98,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.4,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": "Textures/tex_4.png",
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Interior 3 Graphite",
+  "baseColorFactor": [
+   0.02,
+   0.05,
+   0.1,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.4,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": "Textures/tex_4.png",
+  "emissiveTextureFile": null
+ },
+ {
+  "name": "Panel Sides",
+  "baseColorFactor": [
+   0.003697239328175783,
+   0.003697239328175783,
+   0.003697239328175783,
+   1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 0.4,
+  "emissiveFactor": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "emissiveStrength": 1.0,
+  "alphaMode": "OPAQUE",
+  "baseColorTextureFile": null,
+  "normalTextureFile": "Textures/tex_4.png",
+  "emissiveTextureFile": null
+ }
+]

@@ -1,0 +1,1 @@
+{"name": "APEX.Tests.EditMode", "rootNamespace": "Apex.Tests", "references": ["APEX.Core", "APEX.Vehicles", "APEX.Physics", "APEX.Racing", "APEX.Progression", "APEX.Garage", "APEX.SaveSystem", "APEX.AI"], "includePlatforms": ["Editor"], "excludePlatforms": [], "optionalUnityReferences": ["TestAssemblies"], "allowUnsafeCode": false, "autoReferenced": false}

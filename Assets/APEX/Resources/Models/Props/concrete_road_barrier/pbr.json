@@ -1,0 +1,18 @@
+{
+ "materials": [
+  {
+   "name": "concrete_road_barrier",
+   "baseColor": [
+    1,
+    1,
+    1
+   ],
+   "diff": "textures/concrete_road_barrier_diff_2k.jpg",
+   "normal": "textures/concrete_road_barrier_nor_gl_2k.jpg",
+   "emission": null,
+   "metallicFactor": 0,
+   "roughnessFactor": null,
+   "gloss": "textures/concrete_road_barrier_metallicGloss.png"
+  }
+ ]
+}

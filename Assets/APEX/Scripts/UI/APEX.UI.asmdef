@@ -1,0 +1,1 @@
+{"name": "APEX.UI", "rootNamespace": "Apex", "references": ["APEX.Core", "APEX.Vehicles", "APEX.Racing", "APEX.Progression", "APEX.Garage", "APEX.Audio"], "includePlatforms": [], "excludePlatforms": [], "allowUnsafeCode": false, "autoReferenced": true}

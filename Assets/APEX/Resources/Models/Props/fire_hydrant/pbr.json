@@ -1,0 +1,32 @@
+{
+ "materials": [
+  {
+   "name": "fire_hydrant",
+   "baseColor": [
+    1,
+    1,
+    1
+   ],
+   "diff": "textures/fire_hydrant_diff_2k.jpg",
+   "normal": "textures/fire_hydrant_nor_gl_2k.jpg",
+   "emission": null,
+   "metallicFactor": null,
+   "roughnessFactor": null,
+   "gloss": "textures/fire_hydrant_metallicGloss.png"
+  },
+  {
+   "name": "fire_hydrant_aged",
+   "baseColor": [
+    1,
+    1,
+    1
+   ],
+   "diff": "textures/fire_hydrant_aged_diff_2k.jpg",
+   "normal": "textures/fire_hydrant_aged_nor_gl_2k.jpg",
+   "emission": null,
+   "metallicFactor": null,
+   "roughnessFactor": null,
+   "gloss": "textures/fire_hydrant_aged_metallicGloss.png"
+  }
+ ]
+}

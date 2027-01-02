@@ -1,0 +1,32 @@
+{
+ "materials": [
+  {
+   "name": "portable_generator",
+   "baseColor": [
+    1,
+    1,
+    1
+   ],
+   "diff": "textures/portable_generator_diff_2k.jpg",
+   "normal": "textures/portable_generator_nor_gl_2k.jpg",
+   "emission": null,
+   "metallicFactor": null,
+   "roughnessFactor": null,
+   "gloss": "textures/portable_generator_metallicGloss.png"
+  },
+  {
+   "name": "portable_generator_glass",
+   "baseColor": [
+    1,
+    1,
+    1
+   ],
+   "diff": "textures/portable_generator_diff_2k.jpg",
+   "normal": "textures/portable_generator_nor_gl_2k.jpg",
+   "emission": null,
+   "metallicFactor": null,
+   "roughnessFactor": null,
+   "gloss": "textures/portable_generator_metallicGloss.png"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "materials": [
+  {
+   "name": "old_tyre",
+   "baseColor": [
+    1,
+    1,
+    1
+   ],
+   "diff": "textures/old_tyre_diff_2k.jpg",
+   "normal": "textures/old_tyre_nor_gl_2k.jpg",
+   "emission": null,
+   "metallicFactor": 0,
+   "roughnessFactor": null,
+   "gloss": "textures/old_tyre_metallicGloss.png"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 7
+  m_CompanyName: Apex Interactive
+  m_ProductName: APEX: WORLD TOUR
+  applicationIdentifier:
+    Android: com.apex.worldtour
+    iPhone: com.apex.worldtour
+    Standalone: com.apex.worldtour
+  bundleVersion: 0.1.0
+  AndroidBundleVersionCode: 1
+  AndroidMinSdkVersion: 24
+  AndroidTargetSdkVersion: 35
+  defaultScreenOrientation: 2
+  targetWidth: 1920
+  targetHeight: 1080
+  useOnDemandResources: 0
+  m_ActiveColorSpace: 1
+  m_MTRendering: 1
+  splashScreenBackgroundColor: {r: 0.02, g: 0.02, b: 0.03, a: 1}
+  showSplashScreen: 0
+  m_ShowUnitySplashScreen: 0
+  m_UseAppStoreValidation: 0
+  m_SubscribeToUnityGameServices: 0
+  m_BuildTargetGroup: 13
+  activeInputHandler: 2
+  AndroidTargetArchitectures: 2
+  AndroidBuildSystem: 1
+  AndroidCreateSymbols: 1
+  AndroidAppCategory: 0
+  m_ForceSingleThreadedRenderingForVR: 1
+  m_VertexChannelMask: 63
+  AndroidAllowedArchitectures: 2
+  AndroidValidateAppBundleSize: 1
+  AndroidKeystoreName: ""
+  AndroidKeystorePass: ""
+  AndroidKeyaliasName: ""
+  AndroidKeyaliasPass: ""
+  AndroidSupportedAspect: 30
+  AndroidTouchScreenKeyboardAutoResize: 1
+  AndroidUseAPKExpansionFiles: 0
+  AndroidBundleSizeMarkersEnabled: 0
+  AndroidEnableTango: 0
+  DayDreamSettings:
+    m_ShowBadgeDeny: 0
+    m_ShowBadgeReminder: 0
+  m_AndroidUseMIUIApplicationCategory: 0
+  applicationDisplayName:
+    Android: APEX: WORLD TOUR
+    iPhone: APEX: WORLD TOUR
+    Standalone: APEX: WORLD TOUR

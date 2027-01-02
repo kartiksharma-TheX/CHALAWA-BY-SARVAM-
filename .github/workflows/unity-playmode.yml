@@ -1,0 +1,194 @@
+name: Unity PlayMode boot smoke test
+
+# Headless verification that the game actually boots: Bootstrap -> MainMenu.
+# This is the automated guard for the loading-forever hang (P0). Runs Unity 6
+# headless on a GitHub-hosted runner, executes the PlayMode test
+# Assets/APEX/Tests/PlayMode/BootSmokeTests.cs, and uploads the NUnit results
+# XML plus whatever screenshot the test could capture.
+# Requires: UNITY_EMAIL + UNITY_PASSWORD repo secrets (same as the APK build).
+on:
+  # Runs automatically on this branch whenever game/CI inputs change, so we
+  # never need a device install to catch a boot regression. workflow_dispatch
+  # keeps it manually runnable once the workflow lands on the default branch
+  # (GitHub only registers dispatch triggers from the default branch).
+  push:
+    branches: [arena/e14fe368-chalawa-by-sarvam]
+    paths:
+      - 'Assets/APEX/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/unity-playmode.yml'
+      - 'tools/ci/**'
+  workflow_dispatch:
+
+# One Unity Personal seat per account — serialize with the Android build.
+concurrency:
+  group: unity-android-seat
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Boot smoke (Unity 6000.3.30f1, Linux editor, no graphics)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Preflight - license secrets present?
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::UNITY_EMAIL / UNITY_PASSWORD secrets are not set."
+            exit 1
+          fi
+          echo "License secrets found."
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: true
+          large-packages: true
+          android: true
+          dotnet: true
+          haskell: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: ApexLibrary-android-v1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+
+      - name: Prepare (scenes + URP + import fixes) and run PlayMode test
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          IMG=unityci/editor:ubuntu-6000.3.30f1-android-4.0.0
+          echo "Pulling $IMG ..."
+          PULL_OK=1
+          for i in 1 2 3; do
+            if docker pull "$IMG" > pull.log 2>&1; then PULL_OK=0; break; fi
+            echo "pull attempt $i failed: $(tail -1 pull.log)"
+            sleep $((i * 30))
+          done
+          if [ "$PULL_OK" -ne 0 ]; then
+            echo "::error::docker pull failed after 3 attempts"
+            exit 1
+          fi
+          echo "::notice::checkpoint: docker run starting"
+          set +e
+          docker run --rm -v "$PWD":/project -w /project \
+            -e UNITY_EMAIL -e UNITY_PASSWORD \
+            "$IMG" bash -c '
+              set -u
+              CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+              if [ ! -x "$CLIENT" ]; then
+                CLIENT=$(find / -name Unity.Licensing.Client -type f 2>/dev/null | head -1 || true)
+              fi
+              echo "licensing-client=$CLIENT"
+              [ -n "$CLIENT" ] || exit 196
+              trap "\"$CLIENT\" --return-ulf >/dev/null 2>&1 || true" EXIT
+              ACT=/project/licensing-activate.log
+              ACT_OK=1
+              for i in 1 2 3 4 5; do
+                "$CLIENT" --activate-all --include-personal \
+                  --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" > "$ACT" 2>&1
+                RC=$?
+                if [ "$RC" -eq 0 ] && ! grep -qiE "No seat available|No license activation found for this computer" "$ACT"; then
+                  ACT_OK=0
+                  echo "activation OK on attempt $i"
+                  break
+                fi
+                echo "activation attempt $i failed (rc=$RC): $(tail -1 "$ACT")"
+                sleep $((i * 5))
+              done
+              if [ "$ACT_OK" -ne 0 ]; then
+                echo "ACTIVATION_FAILED - seat not acquired (2FA? wrong password? seat busy?)"
+                exit 197
+              fi
+              grep -E "Seat ID|Status:" "$ACT" | tail -4
+              unity-editor -batchmode -nographics -quit \
+                -projectPath /project \
+                -executeMethod Apex.Editor.ApexEditorTools.PrepareBootSmokeTest \
+                -logFile /project/SmokeSetup-ci.log
+              PRC=$?
+              echo "prepare rc=$PRC"
+              if [ "$PRC" -ne 0 ]; then exit "$PRC"; fi
+              unity-editor -batchmode -nographics \
+                -projectPath /project \
+                -runTests -testPlatform PlayMode -testResults /project/playmode-results.xml \
+                -logFile /project/PlayMode-ci.log
+              TRC=$?
+              echo "tests rc=$TRC"
+              exit "$TRC"
+            ' > docker-out.log 2> docker-err.log
+          RC=$?
+          set -e
+          echo "::notice::checkpoint: docker run rc=$RC"
+          head -5 docker-out.log | sed 's/^/::notice::out: /' || true
+          grep -E "prepare rc=|tests rc=|\[APEX\] Boot smoke|Tests run|test run|NUnit results" docker-out.log | sed 's/^/::notice::tail: /' || true
+          tail -3 docker-out.log | tr '\n' '|' | cut -c1-1500 | sed 's/^/::notice::end: /' || true
+          if [ "$RC" -eq 0 ]; then
+            echo "::notice::container logs: SmokeSetup=$(wc -c < SmokeSetup-ci.log 2>/dev/null || echo missing)B PlayMode=$(wc -c < PlayMode-ci.log 2>/dev/null || echo missing)B"
+          fi
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::docker run failed (rc=$RC). Container stderr tail:"
+            tail -8 docker-err.log 2>/dev/null | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::err: /' || true
+            tail -8 docker-out.log 2>/dev/null | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::out: /' || true
+          fi
+          echo "results xml: $(wc -c playmode-results.xml 2>/dev/null || echo missing)"
+          echo "screenshot: $(ls -la smoke_menu.png 2>/dev/null || echo none)"
+          exit $RC
+
+      - name: Surface failure as annotations
+        if: failure() || cancelled()
+        run: |
+          for f in SmokeSetup-ci.log PlayMode-ci.log; do
+            if [ -f "$f" ]; then
+              echo "::error::$f ($(wc -l < $f) lines)"
+              grep -m10 -E "error CS|Scripts have compiler errors|error while|Unhandled|Aborting" "$f" | sed 's/^/::error::E: /' || true
+              tail -15 "$f" | tr -cd '\11\12\15\40-\176' | tr '\n' '|' | cut -c1-2500 | sed 's/^/::error::tail: /'
+            fi
+          done
+          if [ -f playmode-results.xml ]; then
+            echo "::error::testcase results:"
+            grep -oE '<test-case[^>]*>' playmode-results.xml | head -10 | sed 's/^/::error::TC=/' || true
+          fi
+
+      - name: Report smoke outcome
+        if: always()
+        run: |
+          if [ -f playmode-results.xml ]; then
+            echo "::notice::playmode results bytes: $(wc -c < playmode-results.xml)"
+            python3 -c "import re; s=open('playmode-results.xml').read(); m=re.search(r'<test-case.*?</test-case>', s, re.S); print('::error::case: '+(m.group(0) if m else 'test-case element not found'))" | tr '\n' '|' | cut -c1-2500 || true
+            grep -oE '<test-suite[^>]*>' playmode-results.xml | head -3 | sed 's/^/::notice::TS=/' || true
+            grep -oE '<test-case[^>]*>' playmode-results.xml | head -10 | sed 's/^/::notice::TC=/' || true
+            grep -oE '<(failure|message)[^>]*>[^<]*</(failure|message)>' playmode-results.xml | head -5 | sed 's/^/::error::MSG=/' || true
+          else
+            echo "::error::playmode-results.xml missing — tests likely failed to launch (see failure annotations above)"
+            ls -la SmokeSetup-ci.log PlayMode-ci.log smoke_menu.png 2>&1 | sed 's/^/::error::exists: /' || true
+            if [ -f PlayMode-ci.log ]; then
+              tail -20 PlayMode-ci.log | tr '\n' '|' | cut -c1-1200 | sed 's/^/::error::playmode-tail: /' || true
+            fi
+            exit 1
+          fi
+          grep -m12 -E "Apex.Tests|BootSmokeTests|at Apex\.|MissingReference|Exception" PlayMode-ci.log 2>/dev/null | cut -c1-500 | sed 's/^/::error::PLAY: /' || true
+          grep -m5 "\[SMOKE\]" PlayMode-ci.log 2>/dev/null | sed 's/^/::notice::SMOKE=/' || true
+
+      - name: Upload smoke artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-smoke-${{ github.run_number }}
+          path: |
+            playmode-results.xml
+            smoke_menu.png
+            SmokeSetup-ci.log
+            PlayMode-ci.log
+          if-no-files-found: ignore
+          retention-days: 14
