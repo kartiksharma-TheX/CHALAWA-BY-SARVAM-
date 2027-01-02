@@ -73,7 +73,7 @@
 | **Props 1K → 2K** | local | **DONE**: all 11 props re-baked at 2K (identical bounds, verified); gloss stays 512²; ARM deleted (−25 MB); props now 91 MB |
 | **Android APK build — run #33 (53303598123)** | GitHub Actions | **SUCCESS (17m41s)**: `apex-world-tour-apk-33`, **106,569,825 B (~101.6 MB)** — Spectral GT RS + soundtrack + re-baked props on top of #32 (2K NOT included; dispatched before). headSha `a4c2849`. versionCode 33. Retention 14 days (expires 2027-01-16) |
 | **Android APK build — run #34 (53304492135)** | GitHub Actions | **SUCCESS (24m25s)**: `apex-world-tour-apk-34`, **163,784,769 B (~156 MB)** — 2K pass (ground/road/props) on top of #33. headSha `7ef1466`. versionCode 34. Retention 14 days (expires 2027-01-16). Zero failure annotations |
-| Android APK build — run #35 | GitHub Actions | **PENDING at time of writing** — rebuild of branch tip `aef2777` (lazy soundtrack load on top of #34) for a head == branch == tested state |
+| **Android APK build — run #35 (53308269216)** | GitHub Actions | **SUCCESS (21m39s)**: `apex-world-tour-apk-35`, **163,786,469 B (~156.2 MB)** — build of branch tip `aef2777` (lazy soundtrack load). versionCode 35. Retention 14 days (expires 2027-01-16). Zero failure annotations |
 
 Artifact verification caveat (unchanged): sandbox egress blocks the artifact host, so APKs were verified **GitHub-side only** (job conclusion, artifact presence/size/expiry). No APK has been installed on a physical device — the on-device loading-hang report is still owed a re-test against #32/#33/#34. PR #21 remains a draft; no releases published.
 
@@ -111,6 +111,7 @@ Artifact verification caveat (unchanged): sandbox egress blocks the artifact hos
 | 53299078021 (run #32) | workflow_dispatch | **SUCCESS** — hang fix + 11 CC0 props + viaduct pillars (`e0a4068`), ~63.8 MB |
 | 53303598123 (run #33) | workflow_dispatch | **SUCCESS** — Spectral GT RS + CC0 soundtrack + re-baked props (`a4c2849`), ~101.6 MB |
 | 53304492135 (run #34) | workflow_dispatch | **SUCCESS** — 2K ground/road/props (`7ef1466`), ~156 MB |
+| 53308269216 (run #35) | workflow_dispatch | **SUCCESS** — branch tip, lazy soundtrack (`aef2777`), ~156 MB |
 
 Docs uploaded to Drive folder "APEX: WORLD TOUR" (README, game design doc) — remaining docs pending upload (upload rate limited this session).
 
@@ -129,6 +130,6 @@ Docs uploaded to Drive folder "APEX: WORLD TOUR" (README, game design doc) — r
 | Working main menu / HUD / results | Implemented in `UI/` + `RaceScreens`; runtime verification pending (T12) |
 | At least one playable track | TrackBuilder + Tokyo Neon (weather Rain, night) — construction verification pending (T11) |
 | ≥5 vehicles | 38 defined (31 procedural + APEX Concept One real mesh CC-BY + 6 CC0 Zuujis imports) — in-editor verification pending |
-| Phone build verified | **NOT YET (device)** — CI produces signed-debug APKs (latest: run #34, `apex-world-tour-apk-34`, ~156 MB); device pass pending |
+| Phone build verified | **NOT YET (device)** — CI produces signed-debug APKs (latest: run #35, `apex-world-tour-apk-35`, ~156 MB); device pass pending |
 
 This report updates on every build attempt. Never mark a pending row complete without the artifact to prove it.
