@@ -61,6 +61,22 @@
 | Rejected after inspection (documented in CREDITS) | — | `modular_urban_apartments_facade` / `modular_factory_facade` — prefab parts catalogs (~190 nodes, ~75–105 m grid extents), not coherent placeable buildings, not imported. `modular_fire_escape` (coherent, 18.5 m) converted but not placed — needs walls |
 | **Android APK build — run #32 (53299078021)** | GitHub Actions | **SUCCESS (21m42s)**: `apex-world-tour-apk-32` artifact, **66,926,640 bytes (~63.8 MB)** — hang fix + all of the above on top of #31. Built from `e0a4068` (props/hang fix; docs-only commit `6c3c1e6` follows). versionCode = 32. Retention 14 days (expires 2027-01-16). Zero failure annotations; only Node-20 deprecation warnings. Artifact **NOT downloaded from sandbox** (egress to artifact host blocked) — GitHub-side verification only: job conclusion success, artifact present, non-expired, size as reported. Runtime verification still owed on device |
 
+## 2027-01-02 (builds #33–#35) — Content expansion: Spectral GT RS, CC0 soundtrack, 2K textures, converter fixes
+
+| Step | Environment | Outcome |
+|---|---|---|
+| **glb2obj doubled scene-root transform — fix** | local python3 | **DONE** (`a4c2849`): root nodes were seeded with their own matrix AND multiplied again — any non-identity scene root double-baked (Spectral GT RS baked 5.2×2.5 m instead of 5.2×2.5… see commit msg). Both converters now traverse from identity. **6 of 11 track props re-baked and re-imported** (covered_car, fire_hydrant, portable_generator, power_box_01, rollershutter_door) — old APKs contained oversized/mis-rotated versions (rollershutter_door was 5.08 m wide, now correctly 3.08 m; covered_car 3.04×5.76 → 1.79×4.38 m) |
+| **Spectral GT RS** — new playable Supercar (UK, 88,000 CR, lvl 9) | local + gh api | **DONE**: procedural Blender sports car by JaronKBragg7337, **CC0-1.0** (github.com/JaronKBragg7337/spectral-gt-rs). 152k tris, 23 named materials, authored in metres +X fwd. GLB→OBJ, forward baked to +Z, grounded y=0; materials remapped to URP/Lit at runtime (clearcoat→def-paint tint (deep midnight blue), cockpit display→ice-blue emissive, carbon→dark weave, badge gold, lamps/indicators emissive). Catalog now **39 vehicles**; `check_catalogs` passes |
+| **CC0 soundtrack — race music finally exists** | local + gh api | **DONE**: Kevin MacLeod via FreePD (CC0-1.0). Menu: Shenzhen Nightlife, Apex. Race: Cornfield Chase, City Run, Rush, Circuit, Driving Concern. Previously the race played **no music at all**. Lazy single-clip pick (LoadAll avoided — MP3s decompress to ~85 MB PCM each). Menu/race drivers randomize per session/race |
+| **Ground PBR 1K → 2K** | gh api | **DONE**: Poly Haven 2K diff+nor_gl (snow_field_aerial: col_2k). Filenames unchanged |
+| **Road asphalt → native 2K** | gh api + local | **DONE**: Asphalt033 2K Color + NormalGL. Worn-marking composite rebuilt at 2K and committed as reproducible tool `tools/assets/make_road_albedo.py` (wheel-track darkening, edge lines, dashed double-yellow, noise-erosion stencil, unsharp mask) — visually verified: clean edge lines + worn dashed centre |
+| **Props 1K → 2K** | local | **DONE**: all 11 props re-baked at 2K (identical bounds, verified); gloss stays 512²; ARM deleted (−25 MB); props now 91 MB |
+| **Android APK build — run #33 (53303598123)** | GitHub Actions | **SUCCESS (17m41s)**: `apex-world-tour-apk-33`, **106,569,825 B (~101.6 MB)** — Spectral GT RS + soundtrack + re-baked props on top of #32 (2K NOT included; dispatched before). headSha `a4c2849`. versionCode 33. Retention 14 days (expires 2027-01-16) |
+| **Android APK build — run #34 (53304492135)** | GitHub Actions | **SUCCESS (24m25s)**: `apex-world-tour-apk-34`, **163,784,769 B (~156 MB)** — 2K pass (ground/road/props) on top of #33. headSha `7ef1466`. versionCode 34. Retention 14 days (expires 2027-01-16). Zero failure annotations |
+| Android APK build — run #35 | GitHub Actions | **PENDING at time of writing** — rebuild of branch tip `aef2777` (lazy soundtrack load on top of #34) for a head == branch == tested state |
+
+Artifact verification caveat (unchanged): sandbox egress blocks the artifact host, so APKs were verified **GitHub-side only** (job conclusion, artifact presence/size/expiry). No APK has been installed on a physical device — the on-device loading-hang report is still owed a re-test against #32/#33/#34. PR #21 remains a draft; no releases published.
+
 ## How to produce an APK
 
 1. `gh secret set UNITY_EMAIL` and `gh secret set UNITY_PASSWORD` (or repo Settings → Secrets and variables → Actions).
@@ -93,6 +109,8 @@
 | 53287854000 (run #26) | workflow_dispatch | **SUCCESS** — `apex-world-tour-apk-26` (36.5 MB, photoscanned road + carbon fibre) |
 | 53293765770 (run #31) | workflow_dispatch | SUCCESS — CC0 asset pass APK (`2a9923e`), 46.7 MB |
 | 53299078021 (run #32) | workflow_dispatch | **SUCCESS** — hang fix + 11 CC0 props + viaduct pillars (`e0a4068`), ~63.8 MB |
+| 53303598123 (run #33) | workflow_dispatch | **SUCCESS** — Spectral GT RS + CC0 soundtrack + re-baked props (`a4c2849`), ~101.6 MB |
+| 53304492135 (run #34) | workflow_dispatch | **SUCCESS** — 2K ground/road/props (`7ef1466`), ~156 MB |
 
 Docs uploaded to Drive folder "APEX: WORLD TOUR" (README, game design doc) — remaining docs pending upload (upload rate limited this session).
 
@@ -111,6 +129,6 @@ Docs uploaded to Drive folder "APEX: WORLD TOUR" (README, game design doc) — r
 | Working main menu / HUD / results | Implemented in `UI/` + `RaceScreens`; runtime verification pending (T12) |
 | At least one playable track | TrackBuilder + Tokyo Neon (weather Rain, night) — construction verification pending (T11) |
 | ≥5 vehicles | 38 defined (31 procedural + APEX Concept One real mesh CC-BY + 6 CC0 Zuujis imports) — in-editor verification pending |
-| Phone build verified | **NOT YET (device)** — CI produces signed-debug APKs (latest: run #32, `apex-world-tour-apk-32`, ~63.8 MB); device pass pending |
+| Phone build verified | **NOT YET (device)** — CI produces signed-debug APKs (latest: run #34, `apex-world-tour-apk-34`, ~156 MB); device pass pending |
 
 This report updates on every build attempt. Never mark a pending row complete without the artifact to prove it.
