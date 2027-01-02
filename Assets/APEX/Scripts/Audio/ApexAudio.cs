@@ -27,25 +27,20 @@ namespace Apex.Audio
         public static AudioClip MenuTheme => Load("Audio/Music/menu_theme", true);
         public static AudioClip RaceTheme => Load("Audio/Music/race_theme", true);
 
-        /// <summary>Full CC0 soundtrack (Kevin MacLeod via FreePD). Resources/Audio/Music/{Menu,Race}. Falls back to the generated themes.</summary>
-        public static AudioClip[] MenuTracks()
+        // Soundtrack is picked and loaded lazily — one clip at a time keeps mobile memory sane.
+        private static readonly string[] MenuClipPaths = { "Audio/Music/Menu/shenzhen_nightlife", "Audio/Music/Menu/apex" };
+        private static readonly string[] RaceClipPaths = { "Audio/Music/Race/cornfield_chase", "Audio/Music/Race/city_run", "Audio/Music/Race/rush", "Audio/Music/Race/circuit", "Audio/Music/Race/driving_concern" };
+
+        public static AudioClip MenuTrack()
         {
-            var clips = Resources.LoadAll<AudioClip>("Audio/Music/Menu");
-            return clips != null && clips.Length > 0 ? clips : new[] { MenuTheme };
+            var clip = Load(MenuClipPaths[UnityEngine.Random.Range(0, MenuClipPaths.Length)], true);
+            return clip != null ? clip : MenuTheme;
         }
 
-        public static AudioClip[] RaceTracks()
+        public static AudioClip RaceTrack()
         {
-            var clips = Resources.LoadAll<AudioClip>("Audio/Music/Race");
-            return clips != null && clips.Length > 0 ? clips : new[] { RaceTheme };
-        }
-
-        public static AudioClip PickRandom(AudioClip[] clips)
-        {
-            if (clips == null || clips.Length == 0) return null;
-            if (clips.Length == 1) return clips[0];
-            int idx = UnityEngine.Random.Range(0, clips.Length);
-            return clips[idx];
+            var clip = Load(RaceClipPaths[UnityEngine.Random.Range(0, RaceClipPaths.Length)], true);
+            return clip != null ? clip : RaceTheme;
         }
 
         private static string Sanitize(string key)
@@ -143,7 +138,7 @@ namespace Apex.Audio
 
         public void Play()
         {
-            var clip = ApexAudio.PickRandom(ApexAudio.MenuTracks());
+            var clip = ApexAudio.MenuTrack();
             if (clip == null) return;
             if (_source == null)
             {
@@ -170,7 +165,7 @@ namespace Apex.Audio
 
         public void Play()
         {
-            var clip = ApexAudio.PickRandom(ApexAudio.RaceTracks());
+            var clip = ApexAudio.RaceTrack();
             if (clip == null) return;
             if (_source == null)
             {
