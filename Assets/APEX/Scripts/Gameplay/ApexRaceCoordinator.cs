@@ -29,6 +29,7 @@ namespace Apex.Gameplay
         private HUDScreen _hud;
         private UIManager _ui;
         private Apex.CameraRig.ApexCameraRig _rig;
+        private ApexFx _fx;
         private Apex.Audio.VehicleAudioRig _audioRig;
         private float _goHideTimer;
         private bool _resultsShown;
@@ -46,6 +47,7 @@ namespace Apex.Gameplay
                 ServiceLocator.Register(new Apex.UI.ShowcasePresenter());
             }
             ApexQuality.Apply(ApexQuality.Current);
+            ApexPostFx.Ensure();
 
             _track = TrackCatalog.Find(GameLaunchSelection.TrackId) ?? TrackCatalog.All[0];
             var mode = GameLaunchSelection.Mode;
@@ -127,6 +129,11 @@ namespace Apex.Gameplay
             bool rain = _track.weather == Weather.Rain || _track.weather == Weather.Wet;
             audioRig.Configure(def.engineProfile, rain);
             _audioRig = audioRig;
+
+            // Arcade juice: nitro flames, drift smoke, skid marks, speed streaks.
+            var fx = _playerCar.AddComponent<ApexFx>();
+            if (wheels.Length >= 4) fx.Configure(wheels[2], wheels[3], def.body.lengthM, def.body.widthM);
+            _fx = fx;
         }
 
         private void AssignWheels(ApexVehicleController controller, Transform[] wheels)
@@ -329,6 +336,10 @@ namespace Apex.Gameplay
                 _playerController.IsDrifting,
                 _playerController.Nitro.IsActive,
                 Mathf.Clamp01(_playerController.SpeedKmh / 340f));
+            _fx?.Tick(
+                Mathf.Clamp01(_playerController.SpeedKmh / 340f),
+                _playerController.Nitro.IsActive,
+                _playerController.IsDrifting);
 
             // Pause requests from the HUD button.
             if (_pauseRequested)

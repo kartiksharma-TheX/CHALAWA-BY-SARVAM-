@@ -27,23 +27,44 @@ namespace Apex.UI
         public static GameObject BuildMainMenu(UIManager ui)
         {
             var panel = ApexPanel(ui, "MainMenu");
+            // Asphalt-style split layout: left UI column, right side shows the live 3D showcase car.
+            var panelRt = RT(panel);
+            panelRt.anchorMin = new Vector2(0f, 0f);
+            panelRt.anchorMax = new Vector2(0.46f, 1f);
+            panelRt.offsetMin = Vector2.zero;
+            panelRt.offsetMax = Vector2.zero;
+            panel.GameObject.GetComponent<Image>().color = new Color(0.030f, 0.030f, 0.048f, 0.88f);
+            var keyArt = Resources.Load<Texture2D>("Art/menu_keyart");
+            if (keyArt != null)
+            {
+                var art = new GameObject("KeyArt", typeof(RectTransform));
+                art.transform.SetParent(panel.GameObject.transform, false);
+                var artRt = (RectTransform)art.transform;
+                artRt.anchorMin = Vector2.zero; artRt.anchorMax = Vector2.one;
+                artRt.offsetMin = Vector2.zero; artRt.offsetMax = Vector2.zero;
+                artRt.SetSiblingIndex(0); // behind all menu widgets
+                var raw = art.AddComponent<RawImage>();
+                raw.texture = keyArt;
+                raw.color = new Color(0.42f, 0.42f, 0.48f, 1f); // darken so buttons stay readable
+                raw.raycastTarget = false;
+            }
             var progression = SafeProgression();
 
-            var title = panel.AddText("Title", "APEX", 170, TextAnchor.MiddleCenter, new Color(0.96f, 0.96f, 1f), FontStyle.Bold);
-            Anchor(RT(panel), (RectTransform)title.transform, new Vector2(0.5f, 0.88f), Vector2.zero, new Vector2(900f, 210f));
-            var sub = panel.AddText("Subtitle", "W O R L D   T O U R", 44, TextAnchor.MiddleCenter, new Color(0.85f, 0.15f, 0.13f), FontStyle.Bold);
-            Anchor(RT(panel), (RectTransform)sub.transform, new Vector2(0.5f, 0.775f), Vector2.zero, new Vector2(900f, 70f));
+            var title = panel.AddText("Title", "APEX", 118, TextAnchor.MiddleCenter, new Color(0.96f, 0.96f, 1f), FontStyle.Bold);
+            Anchor(RT(panel), (RectTransform)title.transform, new Vector2(0.5f, 0.88f), Vector2.zero, new Vector2(700f, 170f));
+            var sub = panel.AddText("Subtitle", "W O R L D   T O U R", 30, TextAnchor.MiddleCenter, new Color(0.85f, 0.15f, 0.13f), FontStyle.Bold);
+            Anchor(RT(panel), (RectTransform)sub.transform, new Vector2(0.5f, 0.775f), Vector2.zero, new Vector2(700f, 60f));
 
             string statsLine = progression != null
                 ? $"LV {progression.Profile.level}  ·  {progression.Profile.credits:N0} CR  ·  {progression.Profile.racesWon} WINS"
                 : "OFFLINE MODE";
-            var stats = panel.AddText("Stats", statsLine, 26, TextAnchor.MiddleCenter, new Color(0.75f, 0.75f, 0.8f));
-            Anchor(RT(panel), (RectTransform)stats.transform, new Vector2(0.5f, 0.715f), Vector2.zero, new Vector2(900f, 44f));
+            var stats = panel.AddText("Stats", statsLine, 22, TextAnchor.MiddleCenter, new Color(0.75f, 0.75f, 0.8f));
+            Anchor(RT(panel), (RectTransform)stats.transform, new Vector2(0.5f, 0.715f), Vector2.zero, new Vector2(700f, 44f));
 
             float y = 0.60f, step = 0.086f;
             void MenuButton(string label, Action onClick, Color? bg = null)
             {
-                var b = panel.AddButton(label.Replace(" ", ""), label, new Vector2(0f, (y - 0.5f) * 1080f), new Vector2(560f, 82f), onClick, bg, 38);
+                var b = panel.AddButton(label.Replace(" ", ""), label, new Vector2(0f, (y - 0.5f) * 1080f), new Vector2(500f, 78f), onClick, bg, 33);
                 SetAnchor((RectTransform)b.transform, new Vector2(0.5f, y), true);
                 y -= step;
             }

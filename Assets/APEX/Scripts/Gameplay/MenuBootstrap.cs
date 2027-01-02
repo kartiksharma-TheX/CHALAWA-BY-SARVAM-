@@ -17,6 +17,7 @@ namespace Apex.Gameplay
 
         private void Start()
         {
+            ApexPostFx.Ensure();
             if (!ServiceLocator.TryResolve<ProgressionService>(out var progression))
             {
                 // Safety net when the menu scene is entered directly in the editor.
