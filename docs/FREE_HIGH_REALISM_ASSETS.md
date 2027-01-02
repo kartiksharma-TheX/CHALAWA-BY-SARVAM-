@@ -9,9 +9,27 @@ names, badges or manufacturer trademarks anywhere in APEX.
 | Asset | Licence | Source |
 |---|---|---|
 | APEX Concept One (213k-tri concept car) | CC-BY 4.0 | Khronos glTF-Sample-Assets `CarConcept` |
+| 6 CC0 racing cars (Bluehour S, Longnote GT, Broadside Muscle, Windshift RS, Quickstep Coupe, Skipjack Hatch) | CC0 1.0 | github.com/zuujis-cc0/free-game-assets-cars |
+| 2 HDRI skyboxes (SkyDay = DaySkyHDRI026A 2K, SkyEvening = EveningSkyHDRI017A 2K) | CC0 1.0 | ambientCG via zuujis-cc0 GitHub mirror (ambientcg-hdris-3 / -5) |
 | Road surface PBR (Asphalt033, 2K→1K) | CC0 | ambientCG / zuujis-cc0 GitHub mirror |
 | Carbon fibre weave (splitters/wings) | CC-BY 4.0 | BabylonJS/Assets |
 | 8 cinematic map plates + key art | AI-generated in-house | original |
+
+### What the 6 CC0 cars add in-game
+- 6 playable cars registered in `VehicleCatalog` (38 total), all brand-free fictional designs.
+- Imported as OBJ (`tools/assets/glb2obj.py`, transforms baked, grounded to y=0), materials
+  rebuilt to URP/Lit at runtime by `ApexMeshFactory.ApplyImportedMaterials` (paint tinted from
+  `body.paint`; glass/chrome/rim/tyre/headlights wired with real PBR values + HDR emission).
+- Tuned paint/rim tinting works on them too (`ApplyTint` matches both renderer and material names).
+- Licence: CC0 — no attribution needed; listed in `CREDITS.md` + in-game credits anyway.
+- Honest note: these are stylised-but-proper 3D models (~22–24k tris, metal/rough PBR), **not
+  photoscanned**. The Mint pack below remains the photoreal route for bigger visual upgrades.
+
+### HDRI skyboxes in-game
+- Per-map `Skybox/Panoramic` with `_Exposure` 1.0 (0.35 on night maps), `RenderSettings.ambientMode = Skybox`.
+- Day sky: Italian Coast, Alpine Pass, Miami Coast, Dubai Desert, Hyperloop Grand (default).
+- Evening sky: Tokyo Neon, London Night, Industrial Night.
+- Fog untouched; note both horizons contain sand/field tones (chosen to blend with desert/coast/field maps).
 
 ## Why you can't have "just download it from GitHub" for photoreal supercars
 
@@ -25,6 +43,17 @@ names, badges or manufacturer trademarks anywhere in APEX.
   (NOASSERTION) or trademark-covered (Ferrari/Lamborghini/McLaren bodies). Not
   used. API/License checks were run on every candidate; rejects are documented in
   BUILD_REPORT.md.
+- New find (this build): the **zuujis-cc0 GitHub org** mirrors CC0 assets asplain git
+  files — fetchable via `gh api .../contents/<path>` with
+  `Accept: application/vnd.github.raw` (raw.githubusercontent.com is blocked).
+  Its `free-game-assets-cars` pack ships six fully original, fictional, brand-free
+  racing cars under **CC0 1.0** — all six are now wired in. It also mirrors
+  **ambientCG HDRIs** (`ambientcg-hdris-3/-5`, CC0): the 2K EXRs are in use as
+  skyboxes. An unintegrated **`ambientcg-models` repo (569 MB, CC0)** holds
+  photoscanned props/materials and is the next candidate for world dressing —
+  needs selective picking (it is large; tree listing works via `gh api .../git/trees/main?recursive=1`).
+- Sandbox egress recap (2027-01-02): `gh api` works; raw.githubusercontent.com, mint.gg CDN,
+  polyhaven, ambientcg.com, jsdelivr are all blocked (http=000).
 
 ## The realistic path: Mint CC0 cars (~1.5–2.7 MB each)
 

@@ -23,7 +23,8 @@ namespace Apex.Vehicles
         public BodyDesign body;          // procedural model parameters
         public string engineProfile;     // audio profile key
         public string description;
-        public bool useImportedModel;   // true: built from Resources/Models/CarConcept (real car mesh) instead of procedural
+        /// <summary>Resources path of an imported mesh (e.g. "Models/ImportedCars/bluehour/bluehour"), or null for the procedural factory.</summary>
+        public string importedModelPath;
 
         [Serializable]
         public struct BodyDesign
@@ -94,8 +95,51 @@ namespace Apex.Vehicles
                 S(330, .95f, .78f, .77f, .72f, .55f, .90f, 1240, 520),
                 4.36f, 2.54f, 1.15f, .80f, .60f, .30f, 1.7f, new Color(0.62f, 0.02f, 0.0f), false, "concept",
                 "The concept car that started the APEX programme. Mid-engined, sculpted aluminium over carbon — the only production-shaped legend in the tour.");
-            conceptOne.useImportedModel = true;
+            conceptOne.importedModelPath = "Models/CarConcept/CarConcept";
             list.Add(conceptOne);
+
+            // ---- CC0 imports (Zuujis CC0 racing pack; licence-clean, fictional, repaintable) ----
+            var broadside = V("broadside-b", "Broadside Muscle", VehicleClass.TunedPerformance, "USA", 2, 9000,
+                S(218, .66f, .64f, .62f, .58f, .60f, .62f, 1680, 320),
+                6.62f, 2.55f, 1.26f, .55f, .38f, .0f, .8f, new Color(0.94f, 0.72f, 0.04f), false, "v8-muscle",
+                "Big-block American muscle. Broad shoulders, long bonnet and torque everywhere. (CC0 mesh: Broadside)");
+            broadside.importedModelPath = "Models/ImportedCars/broadside/broadside";
+            list.Add(broadside);
+
+            var longnote = V("longnote-gt", "Longnote GT", VehicleClass.Supercar, "Italy", 10, 95000,
+                S(278, .82f, .74f, .76f, .70f, .52f, .74f, 1540, 445),
+                6.16f, 2.62f, 1.11f, .66f, .48f, .20f, 1.5f, new Color(0.08f, 0.28f, 0.55f), false, "v12-hybrid",
+                "Twelve-cylinder grand tourer with a front-mid heart. (CC0 mesh: Longnote)");
+            longnote.importedModelPath = "Models/ImportedCars/longnote/longnote";
+            list.Add(longnote);
+
+            var bluehour = V("bluehour-s", "Bluehour S", VehicleClass.Hypercar, "France", 14, 150000,
+                S(300, .90f, .80f, .80f, .76f, .52f, .82f, 1480, 520),
+                6.22f, 2.70f, 1.03f, .72f, .52f, .24f, 1.6f, new Color(0.06f, 0.72f, 0.70f), false, "v8-biturbo",
+                "Hybrid hypercar in teal — surface tension and downforce. (CC0 mesh: Bluehour)");
+            bluehour.importedModelPath = "Models/ImportedCars/bluehour/bluehour";
+            list.Add(bluehour);
+
+            var windshift = V("windshift-rs", "Windshift RS", VehicleClass.TrackWeapon, "Japan", 12, 110000,
+                S(265, .84f, .78f, .84f, .78f, .50f, .78f, 1420, 480),
+                6.28f, 2.68f, 1.20f, .68f, .55f, .45f, 1.4f, new Color(0.10f, 0.72f, 0.18f), false, "race-v6",
+                "AWD time-attack weapon with a high wing. Planted through sweepers. (CC0 mesh: Windshift)");
+            windshift.importedModelPath = "Models/ImportedCars/windshift/windshift";
+            list.Add(windshift);
+
+            var quickstep = V("quickstep-c", "Quickstep Coupe", VehicleClass.StreetSport, "UK", 1, 22000,
+                S(205, .55f, .58f, .58f, .56f, .45f, .52f, 1450, 235),
+                5.79f, 2.42f, 1.13f, .48f, .32f, .0f, .0f, new Color(0.85f, 0.34f, 0.08f), false, "v6",
+                "Light, compact, eager. The weekend toy that teaches throttle discipline. (CC0 mesh: Quickstep)");
+            quickstep.importedModelPath = "Models/ImportedCars/quickstep/quickstep";
+            list.Add(quickstep);
+
+            var skipjack = V("skipjack-d", "Skipjack Hatch", VehicleClass.StreetSport, "Japan", 0, 12000,
+                S(190, .50f, .52f, .52f, .50f, .55f, .48f, 1380, 200),
+                5.91f, 2.37f, 1.33f, .42f, .28f, .0f, .0f, new Color(0.92f, 0.92f, 0.90f), false, "i4-turbo",
+                "Front-drive pocket rocket. Five doors, five-speed, zero excuses. (CC0 mesh: Skipjack)");
+            skipjack.importedModelPath = "Models/ImportedCars/skipjack/skipjack";
+            list.Add(skipjack);
 
             list.Add(V("kestrel-s", "Kestrel S", VehicleClass.StreetSport, "Japan", 0, 0,
                 S(218, .58f, .62f, .60f, .60f, .45f, .55f, 1380, 260),

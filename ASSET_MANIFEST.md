@@ -2,23 +2,28 @@
 
 **Rule: no asset enters the project without a verified licence, attribution status and intended use recorded here.**
 
-All assets below are **original works generated for this project** (code, synthesis or procedural geometry) — there are zero third-party vehicle meshes, zero downloaded car models, zero stock music, zero trademarked liveries. Generation scripts are in the repo; outputs are reproducible.
+All entries are licence-clean for commercial use (CC0 / CC BY 4.0 / Unity engine assets / project-original). Generation scripts and conversion notes for third-party sources are in the repo; outputs are reproducible.
 
-## 1. Vehicle models (31 cars)
+## 1. Vehicle models (38 total)
 
 | Asset | Source | Creator | Licence | Attribution | Intended use | Modifications |
 |---|---|---|---|---|---|---|
-| All 31 vehicle hulls, glasses, aero, wheels, lights, interiors | Procedural generator `Assets/APEX/Scripts/Vehicles/ApexMeshFactory.cs` at runtime | Apex Interactive (project code) | Project-original, all rights reserved | N/A | In-game vehicles + showcase | N/A |
-| Vehicle stats & designs | `VehicleCatalog` (hand-authored data) | Apex Interactive | Project-original | N/A | Balance & identity | N/A |
+| 31 vehicle hulls, glasses, aero, wheels, lights, interiors | Procedural generator `Assets/APEX/Scripts/Vehicles/ApexMeshFactory.cs` at runtime | Apex Interactive (project code) | Project-original, all rights reserved | N/A | In-game vehicles + showcase | N/A |
+| **APEX Concept One** (real 213k-tri mesh, `Models/CarConcept/CarConcept.obj`) | Khronos glTF-Sample-Assets `Models/CarConcept` | Eric Chadwick / Darmstadt Graphics Group GmbH © 2024, based on public-domain "Free Concept Car 004" by Unity Fan | **CC BY 4.0** | In-game SETTINGS → CREDITS + `CREDITS.md` | Showcase vehicle (real mesh) | GLB→OBJ converter (`tools/assets/glb2obj.py` pattern), triangle-winding normalisation, Khronos plate badge replaced with original APEX badge texture, materials remapped to URP/Lit |
+| **6 CC0 racing cars** (`Models/ImportedCars/{bluehour,broadside,longnote,quickstep,skipjack,windshift}/`) — Bluehour S (Hypercar), Longnote GT (Supercar), Broadside Muscle (TunedPerformance), Windshift RS (TrackWeapon), Quickstep Coupe, Skipjack Hatch (StreetSport) | github.com/zuujis-cc0/free-game-assets-cars (`models/<n>/<n>.glb`, `car.json`) | Zuujis | **CC0 1.0 Universal** | Not required; listed in `CREDITS.md` + in-game credits anyway | Playable roster; brand-free, fictional marques | GLB→OBJ via `tools/assets/glb2obj.py` (node transforms baked, metres, +Z fwd, grounded y=0); MTL rebuilt (Kd per sub-mesh); URP/Lit remap + HDR emission at runtime (`ApexMeshFactory.ApplyImportedMaterials`); paint tinted from `body.paint`; tuned paint/rim tints supported via material-name matching |
+| Vehicle stats & designs (roster data) | `VehicleCatalog` | Apex Interactive | Project-original | N/A | Balance & identity | N/A |
 | Deep metallic black paint direction | Creative direction per project brief | Apex Interactive | N/A | N/A | Flagship aesthetic | N/A |
 
 ## 2. Environment
 
 | Asset | Source | Creator | Licence | Notes |
 |---|---|---|---|---|
-| Road ribbon mesh + lane markings | `TrackBuilder.BuildRoadMesh` + runtime-generated asphalt Texture2D | Apex Interactive | Project-original | Generated per build; no texture files |
+| Road ribbon mesh + lane markings | `TrackBuilder.BuildRoadMesh` | Apex Interactive | Project-original | Generated per build |
+| Road asphalt PBR albedo + normal ("RoadAsphalt*", 2K→1K) | ambientCG **Asphalt033** (CC0), via zuujis-cc0 GitHub mirror | ambientCG | **CC0 1.0** | Downsized + composited worn lane markings (solid edges, dashed double-yellow centre, wheel-track wear); normal map pre-encoded for Unity default sRGB import |
+| Carbon fibre weave ("Textures/CarbonFiber/*") for splitters/wings/diffusers | BabylonJS Assets `meshes/ClearCoatShaderBall/` | BabylonJS / Khronos community | **CC BY 4.0** | Splitters/wings/diffusers; 2×2 twill; normal pre-encoded; in-game credits |
+| **HDRI skyboxes** (`Environment/SkyDay.exr` = ambientCG DaySkyHDRI026A 2K; `Environment/SkyEvening.exr` = ambientCG EveningSkyHDRI017A 2K) | ambientCG, via zuujis-cc0 GitHub mirror (`ambientcg-hdris-3`, `ambientcg-hdris-5`; EXR read via `gh api .../contents` raw) | ambientCG | **CC0 1.0** | Per-map `Skybox/Panoramic` + `ambientMode = Skybox`; Day for daylight maps, Evening for night-neon maps; `_Exposure` 1.0 (0.35 on night maps). Fog unchanged. Horizons contain sand/field tones (accepted trade-off) |
 | Barriers, gantries, tunnel ribs, props (neon signs, lamps, billboards, city blocks, warehouses, containers, pines, snow pines, palms, cliff rocks, dune mounds, spectator stands) | `TrackBuilder` composed primitives + generated materials | Apex Interactive | Project-original | Tokyo Neon fully dressed; other maps share the kit |
-| Neon slogan palette | `TrackCatalog` data (`APEX`, `MIDNIGHT DRIVE`, `NEON SYNDICATE`, `TURBO RAMEN`, `VELOCITY`, `TOKYO GT`) | Apex Interactive | Project-original | No existing trademark reuse |
+| Neon slogan palette | `TrackCatalog` data | Apex Interactive | Project-original | No existing trademark reuse |
 | Track splines (8 layouts) | `TrackCatalog` control points | Apex Interactive | Project-original | Unique per map |
 
 ## 3. Audio
@@ -27,23 +32,24 @@ All assets below are **original works generated for this project** (code, synthe
 |---|---|---|---|---|
 | 19 engine loops (i4-turbo … concept incl. electric) | `tools/audio/gen_audio.py` additive synthesis | Apex Interactive | Project-original (synthesized) | Engine audio; RPM pitch-tracking |
 | SFX: nitro burst, tyre screech loop, wind, rain, collision thud, countdown beep/go, victory & defeat stings, UI click, upgrade buy | `tools/audio/gen_audio.py` | Apex Interactive | Project-original (synthesized) | Game feedback |
-| Music: `menu_theme.wav` (A-major additive synthwave), `race_theme.wav` (E-G-A riff) | `tools/audio/gen_audio.py` | Apex Interactive | Project-original (synthesized) | Menu & race music |
+| Music: `menu_theme.wav`, `race_theme.wav` | `tools/audio/gen_audio.py` | Apex Interactive | Project-original (synthesized) | Menu & race music |
 
-**Licensing notes on synthesized content:** every sample is computed from oscillators, harmonic series and filtered noise inside `gen_audio.py`. No recordings, samples, loops or compositions were imported. No attribution obligations. No melodies from existing works (riffs are pentatonic originals).
+**Licensing notes on synthesized content:** every sample is computed from oscillators, harmonic series and filtered noise inside `gen_audio.py`. No recordings, samples, loops or compositions were imported. No attribution obligations. No melodies from existing works.
 
 ## 4. UI / fonts
 
 | Asset | Source | Licence |
 |---|---|---|
 | All screens, icons, layout | Code-built UGUI (`Assets/APEX/Scripts/UI/`) | Project-original |
-| Font | Unity built-in `LegacyRuntime` / system fonts | Unity engine asset, no redistribution of font binaries in repo |
+| Font | Unity built-in `LegacyRuntime` / system fonts | Unity engine asset |
 | Sprites/icons | None — typography and primitives only | N/A |
+| Key art + 8 cinematic map plates | AI-generated in-house | Project-original |
 
 ## 5. Engine & packages
 
 | Dependency | Version | Licence | Commercial use | Notes |
 |---|---|---|---|---|
-| Unity Editor | 6000.3.30f1 | Unity Companion Licence / EULA | Yes (royalty-free under seat) | Hub install; CI uses game-ci personal seat |
+| Unity Editor | 6000.3.30f1 | Unity Companion Licence / EULA | Yes (royalty-free under seat) | CI uses game-ci |
 | Universal RP | 17.3.0 | Unity Companion Licence | Yes | Pinned in manifest |
 | Addressables | 2.9.1 | Unity Companion Licence | Yes | Declared; content split planned |
 | Input System | 1.20.2 | Unity Companion Licence | Yes | Pinned |
@@ -55,15 +61,21 @@ All assets below are **original works generated for this project** (code, synthe
 
 | Candidate | Reason |
 |---|---|
-| Mint CC0 car GLBs (mint.gg) | Verified CC0 and commercially usable, but project direction is fully procedural original models; also keeps repo free of third-party mesh licences. Revisit only if art bar requires |
-| Kenney Car Kit (CC0) | Same reason; also blocked host (kenney.nl not in sandbox allowlist) — would require manual drop-in |
-| glTF sample assets (Khronos, CC-BY-4.0) | Attribution-acceptable but visually off-brief (single concept car) |
+| Mint CC0 car GLBs (mint.gg) | Verified CC0 and commercially usable; URLs kept in `docs/FREE_HIGH_REALISM_ASSETS.md` for user-side fetch. Kept out so far because repo size and because the six zuujis CC0 cars + CarConcept already fill the roster; remains the photoreal upgrade path |
+| Kenney Car Kit (CC0) | Host blocked (kenney.nl not in sandbox allowlist) |
 | vecarz / Idle-Car-Empire models (CC-BY-NC-SA / mixed) | NC-SA terms restrict commercial use; rejected |
-| Sketchfab scraping | Licence soup per model; rejected without per-model verification |
+| Sketchfab scraping | Licence soup; rejected without per-model verification |
+| `librecorsa/lc-gt3` | AGPL-3.0, copyleft against a shipped game |
+| `ferrari_458_italia.glb` (Three.js sample) | Unverifiable licence + Ferrari trademark |
+| `ahnuchen/auto-atlas` (BMW M3 E30, Tesla Model 3, Chery Arrizo) | Real marques + unverifiable provenance |
+| `ambientcg-models` mirror (569 MB, CC0) | Candidate for world dressing; not integrated yet (size; selective picking required) |
 | "Unity racing starter kits" on GitHub | Licence ambiguity; rejected — physics and architecture written from scratch |
+| GitHub Release-asset zips (e.g. carRent v2.0.0) | No assets attached; release CDN unreachable from sandbox anyway |
+| BabylonJS ClearCoatShaderBall *model* | Texture set only is used; model itself is a test shader ball |
 
 ## 7. Verification log
 
-- 2027-01-01 — No third-party binaries in repository. `find Assets -name '*.fbx' -o -name '*.glb'` → empty. All audio listed in §3 generated by repo script; total pack 4.1 MB.
-- 2027-01-01 — Drive search for "license"/"APEX" files: no APEX-licensed assets found; project therefore ships zero third-party art.
-- Future: any external asset must be added to this table **before** merge, with URL, licence text review date, and attribution string.
+- 2027-01-01 — No third-party meshes in repository at that time; road/carbon/CarConcept added later (see below).
+- 2027-01-02 — CI gates green (`tools/ci/*`); build #23 shipped CarConcept; build #26 shipped road PBR + carbon fibre.
+- 2027-01-02 — 6 CC0 zuujis cars + 2 ambientCG CC0 HDRI EXRs integrated (this update). Licences re-verified per asset: all CC0 1.0; no trademarks; brand-free.
+- Future: any external asset must be added to this table **before** merge, with URL, licence review date, and attribution string.

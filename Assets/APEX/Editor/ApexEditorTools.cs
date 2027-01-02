@@ -242,9 +242,74 @@ namespace Apex.Editor
         }
 
 
+        /// <summary>Converts imported OBJ (Zuujis CC0 cars) materials to URP/Lit; tints paint from each sub-asset's Kd is skipped — paint colour is applied at runtime by ApexMeshFactory.ApplyImportedMaterials.</summary>
+        [MenuItem("Tools/APEX/5 Fix Imported Car Materials", false, 41)]
+        public static void FixImportedCarMaterials()
+        {
+            string[] cars = { "bluehour", "broadside", "longnote", "quickstep", "skipjack", "windshift" };
+            var lit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            int fixedCount = 0;
+            foreach (var car in cars)
+            {
+                string objPath = $"Assets/APEX/Resources/Models/ImportedCars/{car}/{car}.obj";
+                if (!File.Exists(objPath))
+                {
+                    Debug.LogWarning($"[APEX] Imported car missing: {objPath}; skipping.");
+                    continue;
+                }
+                foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(objPath))
+                {
+                    if (!(asset is Material mat)) continue;
+                    Undo.RecordObject(mat, "APEX fix imported car material");
+                    mat.shader = lit;
+                    string key = (mat.name ?? "").ToLowerInvariant();
+                    // OBJ MTL Kd values are flat colours: keep them as base colour but give sane PBR values.
+                    float metallic = 0.0f, smooth = 0.35f;
+                    if (key.Contains("paint")) { metallic = 0.75f; smooth = 0.85f; }
+                    else if (key.Contains("glass")) { metallic = 0.1f; smooth = 0.95f; }
+                    else if (key.Contains("chrome")) { metallic = 1.0f; smooth = 0.9f; }
+                    else if (key.Contains("rim")) { metallic = 0.95f; smooth = 0.75f; }
+                    else if (key.Contains("headlight") || key.Contains("taillight") || key.Contains("signal")) { metallic = 0.2f; smooth = 0.6f; }
+                    else if (key.Contains("tyre")) { metallic = 0.0f; smooth = 0.12f; }
+                    mat.SetFloat("_Metallic", metallic);
+                    mat.SetFloat("_Smoothness", smooth);
+                    mat.SetFloat("_Surface", key.Contains("glass") ? 1f : 0f);
+                    if (key.Contains("glass"))
+                    {
+                        mat.SetFloat("_SrcBlend", 5f);
+                        mat.SetFloat("_DstBlend", 10f);
+                        mat.SetFloat("_ZWrite", 0f);
+                        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                        mat.renderQueue = 3000;
+                        mat.SetColor("_BaseColor", new Color(0.05f, 0.07f, 0.09f, 0.55f));
+                    }
+                    if (key.Contains("headlight"))
+                    {
+                        mat.EnableKeyword("_EMISSION");
+                        mat.SetColor("_EmissionColor", new Color(1.0f, 0.96f, 0.78f) * 2.0f);
+                    }
+                    else if (key.Contains("taillight"))
+                    {
+                        mat.EnableKeyword("_EMISSION");
+                        mat.SetColor("_EmissionColor", new Color(0.9f, 0.02f, 0.02f) * 2.2f);
+                    }
+                    else if (key.Contains("signal"))
+                    {
+                        mat.EnableKeyword("_EMISSION");
+                        mat.SetColor("_EmissionColor", new Color(1.0f, 0.45f, 0.02f) * 1.5f);
+                    }
+                    EditorUtility.SetDirty(mat);
+                    fixedCount++;
+                }
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[APEX] Imported car materials fixed: {fixedCount}.");
+        }
+
         public static void BuildAndroidAPK()
         {
             FixConceptCarMaterials();
+            FixImportedCarMaterials();
             BuildScenes();
             CreateUrpAssets();
 

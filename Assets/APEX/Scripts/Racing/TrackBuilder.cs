@@ -53,8 +53,39 @@ namespace Apex.Racing
 
         private static void ApplyAtmosphere(TrackDefinition def)
         {
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = def.skyAmbient;
+            // CC0 HDRI skyboxes (ambientCG, 2K) — panoramic cubemap shader with equirect EXR.
+            // Evening/dusk maps get SkyEvening, everything else gets SkyDay. Night maps keep
+            // the existing dark ambient light since the sun is below the horizon there.
+            string skyResource = "Environment/SkyDay";
+            if (def.map == MapId.LondonNightCircuit || def.map == MapId.IndustrialNightRun || def.map == MapId.TokyoNeonDistrict)
+                skyResource = "Environment/SkyEvening"; // dusk sky reads better than full daylight on night-neon maps
+
+            var skyTex = Resources.Load<Texture2D>(skyResource);
+            var skyShader = Shader.Find("Skybox/Panoramic") ?? Shader.Find("Skybox/Cubemap") ?? Shader.Find("Universal Render Pipeline/Unlit");
+            if (skyTex != null && skyShader != null)
+            {
+                var sky = new Material(skyShader);
+                sky.name = "ApexSky_" + def.id;
+                sky.SetTexture("_MainTex", skyTex);
+                if (skyShader.name == "Skybox/Panoramic")
+                {
+                    sky.SetFloat("_Rotation", 0f);
+                    sky.SetFloat("_Exposure", def.night ? 0.35f : 1.0f);
+                }
+                else
+                {
+                    sky.SetFloat("_Exposure", def.night ? 0.35f : 1.0f);
+                }
+                RenderSettings.skybox = sky;
+                DynamicGI.UpdateEnvironment();
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
+            }
+            else
+            {
+                Debug.LogWarning($"[Apex] Skybox '{skyResource}' or shader unavailable; using flat ambient.");
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+                RenderSettings.ambientLight = def.skyAmbient;
+            }
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = def.fogColor;

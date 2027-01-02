@@ -24,17 +24,18 @@ namespace Apex.Vehicles
 
         public static GameObject BuildVehicle(ApexVehicleDefinition def, Transform parent = null)
         {
-            if (def.useImportedModel)
+            if (!string.IsNullOrEmpty(def.importedModelPath))
             {
-                var prefab = Resources.Load<GameObject>("Models/CarConcept/CarConcept");
+                var prefab = Resources.Load<GameObject>(def.importedModelPath);
                 if (prefab != null)
                 {
                     var imported = UnityEngine.Object.Instantiate(prefab);
                     imported.name = def.displayName;
                     if (parent != null) imported.transform.SetParent(parent, false);
+                    ApplyImportedMaterials(imported, def);
                     return imported;
                 }
-                Debug.LogWarning("[APEX] Imported model 'Models/CarConcept/CarConcept' not found; falling back to procedural hull.");
+                Debug.LogWarning($"[APEX] Imported model '{def.importedModelPath}' not found; falling back to procedural hull.");
             }
 
             var root = new GameObject(def.displayName);
@@ -92,6 +93,86 @@ namespace Apex.Vehicles
 
         private static Shader FindShader() =>
             Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+
+        /// <summary>
+        /// Imported OBJ cars ship with flat Kd colours (paint/glass/chrome/trim/tyre/rim etc.).
+        /// Rebuild proper PBR materials per sub-mesh based on the material names the
+        /// glTF->OBJ bake preserves. The car paint is tinted from def.body.paint.
+        /// </summary>
+        private static void ApplyImportedMaterials(GameObject root, ApexVehicleDefinition def)
+        {
+            var shader = FindShader();
+            var paint = new Material(shader) { name = "ApexPaint_" + def.id };
+            paint.color = def.body.paint;
+            paint.SetFloat("_Metallic", 0.75f);
+            paint.SetFloat("_Smoothness", 0.85f);
+
+            var glass = new Material(shader) { name = "ApexGlass" };
+            glass.color = new Color(0.05f, 0.07f, 0.09f);
+            glass.SetFloat("_Metallic", 0.1f);
+            glass.SetFloat("_Smoothness", 0.97f);
+
+            var chrome = new Material(shader) { name = "ApexChrome" };
+            chrome.color = new Color(0.9f, 0.9f, 0.92f);
+            chrome.SetFloat("_Metallic", 1.0f);
+            chrome.SetFloat("_Smoothness", 0.92f);
+
+            var trim = new Material(shader) { name = "ApexTrim" };
+            trim.color = new Color(0.02f, 0.02f, 0.025f);
+            trim.SetFloat("_Metallic", 0.2f);
+            trim.SetFloat("_Smoothness", 0.35f);
+
+            var headlight = new Material(shader) { name = "ApexHeadlight" };
+            headlight.color = new Color(0.92f, 0.95f, 0.86f);
+            headlight.EnableKeyword("_EMISSION");
+            headlight.SetColor("_EmissionColor", new Color(1.0f, 0.96f, 0.78f) * 2.2f);
+            headlight.SetFloat("_Smoothness", 0.6f);
+
+            var taillight = new Material(shader) { name = "ApexTaillight" };
+            taillight.color = new Color(0.55f, 0.02f, 0.02f);
+            taillight.EnableKeyword("_EMISSION");
+            taillight.SetColor("_EmissionColor", new Color(0.9f, 0.02f, 0.02f) * 2.4f);
+            taillight.SetFloat("_Smoothness", 0.6f);
+
+            var signal = new Material(shader) { name = "ApexSignal" };
+            signal.color = new Color(0.85f, 0.38f, 0.02f);
+            signal.EnableKeyword("_EMISSION");
+            signal.SetColor("_EmissionColor", new Color(1.0f, 0.45f, 0.02f) * 1.6f);
+
+            var tyre = new Material(shader) { name = "ApexTyre", color = new Color(0.035f, 0.035f, 0.037f) };
+            tyre.SetFloat("_Smoothness", 0.12f);
+
+            var rim = new Material(shader) { name = "ApexRim" };
+            rim.color = new Color(0.78f, 0.78f, 0.8f);
+            rim.SetFloat("_Metallic", 0.95f);
+            rim.SetFloat("_Smoothness", 0.78f);
+
+            var interior = new Material(shader) { name = "ApexInterior" };
+            interior.color = new Color(0.045f, 0.045f, 0.05f);
+            interior.SetFloat("_Smoothness", 0.25f);
+
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                var subs = r.sharedMaterials;
+                if (subs == null) continue;
+                for (int i = 0; i < subs.Length; i++)
+                {
+                    var m = subs[i];
+                    string key = m != null ? (m.name ?? "").ToLowerInvariant() : "";
+                    if (key.Contains("paint")) subs[i] = paint;
+                    else if (key.Contains("glass")) subs[i] = glass;
+                    else if (key.Contains("chrome")) subs[i] = chrome;
+                    else if (key.Contains("headlight")) subs[i] = headlight;
+                    else if (key.Contains("taillight")) subs[i] = taillight;
+                    else if (key.Contains("signal") || key.Contains("indicator")) subs[i] = signal;
+                    else if (key.Contains("tyre") || key.Contains("tire") || key.Contains("wheel_rubber")) subs[i] = tyre;
+                    else if (key.Contains("rim") || key.Contains("wheel_rim") || key.Contains("alloy")) subs[i] = rim;
+                    else if (key.Contains("interior") || key.Contains("cabin") || key.Contains("seat")) subs[i] = interior;
+                    else if (key.Contains("trim") || key.Contains("black")) subs[i] = trim;
+                }
+                r.sharedMaterials = subs;
+            }
+        }
 
         private static Station[] Stations(ApexVehicleDefinition def)
         {

@@ -6,7 +6,7 @@
 
 - [x] Phases 1–2: foundation, URP, input, physics shell
 - [x] Phases 3–4: Tokyo Neon playable + AI rivals
-- [x] Phase 5: garage, 31-car roster, upgrades, customization
+- [x] Phase 5: garage, 38-car roster (31 original + APEX Concept One real mesh + 6 CC0 imports), upgrades, customization
 - [x] Phase 6: all 13 race modes
 - [x] Phase 7 (partial): 8 maps defined; Tokyo Neon fully dressed
 - [x] Phase 8 (partial): full UI shell, generated audio, procedural camera rig

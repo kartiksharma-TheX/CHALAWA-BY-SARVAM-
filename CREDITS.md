@@ -27,6 +27,27 @@
 - Used for: procedural vehicle splitters, wings, diffusers (subtle 2x2 twill weave).
 - Modification: normal map pre-encoded for Unity's default sRGB import.
 
+**6 racing cars ("Models/ImportedCars/*") — zuujis CC0 racing pack**
+- Author: Zuujis (original 3D racing cars)
+- License: **CC0 1.0 Universal (public domain)** — no attribution required, listed here anyway
+- Source: github.com/zuujis-cc0/free-game-assets-cars (`models/<name>/<name>.glb`, `car.json`)
+- Cars imported: Bluehour S (Hypercar), Longnote GT (Supercar), Broadside Muscle (TunedPerformance),
+  Windshift RS (TrackWeapon), Quickstep Coupe (StreetSport), Skipjack Hatch (StreetSport)
+- Modifications by Apex Interactive: glTF → OBJ (`tools/assets/glb2obj.py`, node transforms baked,
+  +Y up / +Z forward preserved, vertices grounded to y=0), materials renamed per sub-mesh
+  (paint/glass/chrome/rim/tyre/interior/headlight/taillight/signal/trim) and remapped to URP/Lit at
+  runtime by `ApexMeshFactory.ApplyImportedMaterials`; paint tinted per vehicle definition.
+- All six are fictional, brand-free designs; no manufacturer badges or trade dress.
+- In-game credits: SETTINGS → CREDITS.
+
+**2 HDRI skyboxes ("Environment/SkyDay.exr", "Environment/SkyEvening.exr") — ambientCG HDRIs**
+- Author: ambientCG (DaySkyHDRI026A 2K, EveningSkyHDRI017A 2K)
+- License: **CC0 1.0 Universal (public domain)** — no attribution required, listed here anyway
+- Source: github.com/zuujis-cc0/ambientcg-hdris-3 / -5 (2K EXR)
+- Used for: per-map skybox (`Skybox/Panoramic`) with `RenderSettings.ambientMode = Skybox`;
+  day sky for daylight maps (Italian Coast, Alpine Pass, Miami Coast, Dubai Desert, Hyperloop Grand),
+  evening sky for night maps (Tokyo Neon, London Night, Industrial Night). Exposure 0.35 on night maps.
+
 ## Original works
 
 - All vehicle models except the above (generated procedurally by `ApexMeshFactory`)

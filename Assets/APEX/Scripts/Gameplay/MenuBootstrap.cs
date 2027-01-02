@@ -130,13 +130,26 @@ namespace Apex.Gameplay
 
         private static void ApplyTint(GameObject car, string rendererName, Color color, float metallic, float smoothness)
         {
+            // Procedural factory names renderers "Hull"/"Rim"; imported OBJ cars get a single
+            // multi-submesh renderer with ApexPaint_*/ApexRim materials. Tint matching slots only.
             foreach (var r in car.GetComponentsInChildren<Renderer>(true))
             {
-                if (r.name != rendererName && !r.name.StartsWith(rendererName)) continue;
-                var m = r.material; // instance copy
-                m.color = color;
-                m.SetFloat("_Metallic", metallic);
-                m.SetFloat("_Smoothness", smoothness);
+                bool byRenderer = r.name == rendererName || r.name.StartsWith(rendererName);
+                var mats = r.materials; // instance copies
+                if (mats == null) continue;
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var mn = mats[i] != null ? (mats[i].name ?? "").ToLowerInvariant() : "";
+                    bool slotMatch = rendererName == "Hull" ? mn.Contains("paint") : mn.Contains("rim");
+                    if (!byRenderer && !slotMatch) continue;
+                    if (byRenderer && !slotMatch && mats.Length > 1) continue; // multi-submesh: only paint/rim slots
+                    mats[i].color = color;
+                    mats[i].SetFloat("_Metallic", metallic);
+                    mats[i].SetFloat("_Smoothness", smoothness);
+                    changed = true;
+                }
+                if (changed) r.materials = mats;
             }
         }
 

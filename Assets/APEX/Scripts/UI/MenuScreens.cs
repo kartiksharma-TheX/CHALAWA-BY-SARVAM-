@@ -272,6 +272,10 @@ namespace Apex.UI
                 "Modifications: converted GLB→OBJ, plate badge texture replaced with original APEX branding.\n" +
                 "Carbon fibre weave maps — BabylonJS Assets (ClearCoatShaderBall), CC BY 4.0.\n" +
                 "Road surface — ambientCG Asphalt033 scans (CC0), composite lane markings by Apex Interactive.\n\n" +
+                "Six original CC0 racing cars — Bluehour, Longnote, Broadside, Windshift, Quickstep, Skipjack\n" +
+                "by Zuujis, CC0 1.0 · github.com/zuujis-cc0/free-game-assets-cars · no attribution required.\n" +
+                "HDRI skyboxes — ambientCG DaySkyHDRI026A & EveningSkyHDRI017A (2K), CC0 1.0.\n" +
+                "Modifications: GLB→OBJ conversion, URP/Lit remaps, runtime paint tinting.\n\n" +
                 "Fonts & UI\nSystem fonts · original interface\n\n" +
                 "Special Thanks\nThe racing community\n\n" +
                 "© 2027 Apex Interactive. All rights reserved.",

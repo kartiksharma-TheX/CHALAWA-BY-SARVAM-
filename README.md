@@ -18,7 +18,7 @@ The Unity Editor does **not** run in every development environment; see [BUILD_R
 | Phase 2 — Vehicle foundation (physics, nitro, camera) | Implemented (arcade-sim hybrid controller); pending in-editor tuning |
 | Phase 3 — First playable track (Tokyo Neon District) | Implemented (procedural track + atmosphere); pending in-editor verification |
 | Phase 4 — Racing AI (9 rival personalities) | Implemented (spline racing line, curvature braking, personality params); pending in-editor tuning |
-| Phase 5 — Garage & vehicles (roster, customization, upgrades) | Implemented (31 original vehicles, 7 upgrade lines × 5 levels) |
+| Phase 5 — Garage & vehicles (roster, customization, upgrades) | Implemented (38 vehicles — 31 original procedural, APEX Concept One real mesh (CC-BY), 6 CC0 imports; 7 upgrade lines × 5 levels) |
 | Phase 6 — Game modes (13 modes) | Implemented in `RaceSession`; all 13 wired into the event catalog |
 | Phase 7 — World expansion (8 destinations) | All 8 defined with unique splines/atmospheres; Tokyo Neon is the fully-dressed destination |
 | Phase 8 — Presentation (menus, audio, VFX) | Implemented (full menu shell, HUD, results, generated audio pack) |
