@@ -36,7 +36,20 @@
 | Windows build | — | **NOT ATTEMPTED** |
 | Release publish | — | **NOT ANY** — no GitHub Release exists; README deliberately claims none |
 
-## How to produce the first APK
+## 2027-01-02 — Photoreal asset pass (6 CC0 cars, skyboxes, road decals, ground PBR)
+
+| Step | Environment | Outcome |
+|---|---|---|
+| 6 CC0 Zuujis racing cars wired in (`models/<n>.glb` → OBJ via in-repo `tools/assets/glb2obj.py`, transforms baked, y=0 grounded, mtllib emitted) | local python3 + gh api | **DONE** — committed `97091eb`. Brand-free fictional marques; catalogue now **38 vehicles**; URP/Lit runtime remap; paint tinted per definition; tuned paint/rim tints via renderer-or-material name match (both ApplyTint sites) |
+| ambientCG CC0 HDRI skyboxes (Day 026A / Evening 017A, 2K EXR) wired per map | local | **DONE** — `TrackBuilder.ApplyAtmosphere` builds `Skybox/Panoramic` at runtime, `ambientMode = Skybox`, exposure 1.0 / 0.35 night maps; flat-ambient fallback if texture or shader missing (fog unchanged). Committed `97091eb` |
+| ambientCG CC0 road decals (AsphaltDamage001 patch+normal, RoadLines019A stencil → Arrow/Box/Hatch crops) | local python3 | **DONE** — committed `240413f` (+hatch yaw fix `2a9923e`); ~34 cosmetic quads/track, no colliders, transparent URP/Lit, 4 cm above road |
+| Normal maps stored linear + `Tools/APEX/6 FixTextureImports` (CI-run) forces NormalMap importer under Resources | local | **DONE** — RoadAsphaltNormal.jpg pre-encoded file decoded to linear PNG; CarbonFiber_normal.png decoded in place; all four normals now linear. Committed `448eae1` |
+| Poly Haven CC0 ground PBR for 6 maps (sand Dubai / snow Alpine / dry grass Miami / sparse grass Italian / red dirt Industrial / gravel Hyperloop; Tokyo/London keep dark urban) | local gh api | **DONE** — 1K `diff`+`nor_gl` (OpenGL green-up, linear), 64× tiling on 900 m plane. Committed `99f6c89` |
+| Rejected after inspection (documented in docs/FREE_HIGH_REALISM_ASSETS.md) | — | `ambientcg-models` (food props), `ambientcg-terrains` (splat heightmaps), `polyhaven-models-nature-4` pine_tree_01 (~1 GB photogrammetry, not game-ready), Kenney kits (low-poly style), sprite-only free-game-assets packs |
+| **Android APK build — run #31 (53293765770)** | GitHub Actions | **SUCCESS (15m50s)**: `apex-world-tour-apk-31` artifact, **49,033,420 B (~46.7 MB)** — ships all of the above on top of #26. headSha `2a9923e`. versionCode = 31. Retention 14 days (expires 2027-01-16). Four earlier dispatches of this build were cancelled as duplicates/stale (#27–#30: 53292607517, 53293188725, 53293416647, 53293705202) — use artifacts from run 53293765770 only |
+
+
+## How to produce an APK
 
 1. `gh secret set UNITY_EMAIL` and `gh secret set UNITY_PASSWORD` (or repo Settings → Secrets and variables → Actions).
 2. Actions → **Build Android APK** → Run workflow (optionally enable Development Build).
@@ -66,6 +79,7 @@
 | 53262589712 (run #23) | workflow_dispatch | **SUCCESS** — `apex-world-tour-apk-23` (33.1 MB, APEX Concept One) |
 | 53271258708 (run #24) | workflow_dispatch | **SUCCESS** — `apex-world-tour-apk-24` (35.4 MB, map cards + destination plates) |
 | 53287854000 (run #26) | workflow_dispatch | **SUCCESS** — `apex-world-tour-apk-26` (36.5 MB, photoscanned road + carbon fibre) |
+| 53293765770 (run #31) | workflow_dispatch | SUCCESS — CC0 asset pass APK (`2a9923e`), 46.7 MB |
 
 Docs uploaded to Drive folder "APEX: WORLD TOUR" (README, game design doc) — remaining docs pending upload (upload rate limited this session).
 
@@ -83,7 +97,7 @@ Docs uploaded to Drive folder "APEX: WORLD TOUR" (README, game design doc) — r
 |---|---|
 | Working main menu / HUD / results | Implemented in `UI/` + `RaceScreens`; runtime verification pending (T12) |
 | At least one playable track | TrackBuilder + Tokyo Neon (weather Rain, night) — construction verification pending (T11) |
-| ≥5 vehicles | 31 defined, procedural meshes, upgrade/tune pipeline — in-editor verification pending |
-| Phone build verified | **NOT YET** — gated on CI APK run + device pass |
+| ≥5 vehicles | 38 defined (31 procedural + APEX Concept One real mesh CC-BY + 6 CC0 Zuujis imports) — in-editor verification pending |
+| Phone build verified | **NOT YET (device)** — CI produces signed-debug APKs (latest: run #31, `apex-world-tour-apk-31`, 46.7 MB); device pass pending |
 
 This report updates on every build attempt. Never mark a pending row complete without the artifact to prove it.
