@@ -241,7 +241,6 @@ namespace Apex.Editor
             public List<MatDef> items;
         }
 
-        #endregion
 
         public static void BuildAndroidAPK()
         {
