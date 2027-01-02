@@ -19,6 +19,7 @@ All entries are licence-clean for commercial use (CC0 / CC BY 4.0 / Unity engine
 | Asset | Source | Creator | Licence | Notes |
 |---|---|---|---|---|
 | Road ribbon mesh + lane markings | `TrackBuilder.BuildRoadMesh` | Apex Interactive | Project-original | Generated per build |
+| **Ground PBR** (`Textures/Ground/{Sand01,SnowAerial,DryGrass,SparseGrass,RedDirt,LimestoneGravel}_{Diff,Normal}.jpg`, 1K) | Poly Haven (sand_01, snow_field_aerial, withered_grass, sparse_grass, terrain_red_01, stadium_limestone_gravel_floor), via zuujis-cc0 GitHub mirror | Poly Haven | **CC0 1.0** | Per-map 900 m ground planes (`TrackBuilder.GroundTextureFor`); Tokyo/London keep flat urban dark; 64× tiling; normal maps imported as Unity Normal maps in CI |
 | Road asphalt PBR albedo + normal ("RoadAsphaltAlbedo.jpg" + "RoadAsphaltNormal.png", 2K→1K) | ambientCG **Asphalt033** (CC0), via zuujis-cc0 GitHub mirror | ambientCG | **CC0 1.0** | Downsized + composited worn lane markings (solid edges, dashed double-yellow centre, wheel-track wear); normal map linear-encoded, imported as Normal map type in CI build |
 | Carbon fibre weave ("Textures/CarbonFiber/*") for splitters/wings/diffusers | BabylonJS Assets `meshes/ClearCoatShaderBall/` | BabylonJS / Khronos community | **CC BY 4.0** | Splitters/wings/diffusers; 2×2 twill; normal map linear-encoded, imported as Normal map type; in-game credits |
 | **HDRI skyboxes** (`Environment/SkyDay.exr` = ambientCG DaySkyHDRI026A 2K; `Environment/SkyEvening.exr` = ambientCG EveningSkyHDRI017A 2K) | ambientCG, via zuujis-cc0 GitHub mirror (`ambientcg-hdris-3`, `ambientcg-hdris-5`; EXR read via `gh api .../contents` raw) | ambientCG | **CC0 1.0** | Per-map `Skybox/Panoramic` + `ambientMode = Skybox`; Day for daylight maps, Evening for night-neon maps; `_Exposure` 1.0 (0.35 on night maps). Fog unchanged. Horizons contain sand/field tones (accepted trade-off) |
@@ -78,5 +79,5 @@ All entries are licence-clean for commercial use (CC0 / CC BY 4.0 / Unity engine
 
 - 2027-01-01 — No third-party meshes in repository at that time; road/carbon/CarConcept added later (see below).
 - 2027-01-02 — CI gates green (`tools/ci/*`); build #23 shipped CarConcept; build #26 shipped road PBR + carbon fibre.
-- 2027-01-02 — 6 CC0 zuujis cars + 2 ambientCG CC0 HDRI EXRs + ambientCG CC0 road decals integrated. Licences re-verified per asset: all CC0 1.0; no trademarks; brand-free. `ambientcg-models` mirror inspected — all food props, rejected.
+- 2027-01-02 — 6 CC0 zuujis cars + 2 ambientCG CC0 HDRI EXRs + ambientCG CC0 road decals integrated. Licences re-verified per asset: all CC0 1.0; no trademarks; brand-free. `ambientcg-models`, `ambientcg-terrains`, `polyhaven-models-nature-4` (pine_tree_01, ~1 GB of 1K-bin photogrammetry — not game-ready), Kenney kits (low-poly style, against brief) — all rejected.
 - Future: any external asset must be added to this table **before** merge, with URL, licence review date, and attribution string.

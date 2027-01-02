@@ -111,6 +111,20 @@ namespace Apex.Racing
             }
         }
 
+        private static string GroundTextureFor(MapId map)
+        {
+            switch (map)
+            {
+                case MapId.DubaiDesertHighway: return "Sand01";          // Poly Haven sand_01 (CC0)
+                case MapId.AlpineMountainPass: return "SnowAerial";      // Poly Haven snow_field_aerial (CC0)
+                case MapId.MiamiCoastline: return "DryGrass";            // Poly Haven withered_grass (CC0)
+                case MapId.ItalianCoast: return "SparseGrass";           // Poly Haven sparse_grass (CC0)
+                case MapId.IndustrialNightRun: return "RedDirt";         // Poly Haven terrain_red_01 (CC0)
+                case MapId.HyperloopGrandCircuit: return "LimestoneGravel"; // Poly Haven stadium_limestone_gravel_floor (CC0)
+                default: return null;                                     // Tokyo/London night: keep dark urban flat
+            }
+        }
+
         private static void BuildGround(Transform parent, TrackDefinition def, RacingSpline spline)
         {
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -119,10 +133,37 @@ namespace Apex.Racing
             ground.transform.position = Vector3.down * 0.08f;
             ground.transform.localScale = new Vector3(90f, 1f, 90f);
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
-            mat.color = def.map == MapId.AlpineMountainPass ? new Color(0.92f, 0.93f, 0.97f)
-                : def.map == MapId.DubaiDesertHighway ? new Color(0.76f, 0.66f, 0.45f)
-                : def.map == MapId.MiamiCoastline ? new Color(0.85f, 0.78f, 0.55f)
-                : new Color(0.11f, 0.13f, 0.11f);
+
+            string groundTex = GroundTextureFor(def.map);
+            var diff = groundTex != null ? Resources.Load<Texture2D>("Textures/Ground/" + groundTex + "_Diff") : null;
+            if (diff != null)
+            {
+                // Poly Haven CC0 ground PBR; plane is 900 m so 64 tiles ≈ 14 m per tile.
+                diff.wrapMode = TextureWrapMode.Repeat;
+                diff.anisoLevel = 4;
+                mat.mainTexture = diff;
+                mat.mainTextureScale = new Vector2(64f, 64f);
+                mat.color = Color.white;
+                mat.SetFloat("_Metallic", 0.0f);
+                mat.SetFloat("_Smoothness", 0.06f);
+
+                var normal = Resources.Load<Texture2D>("Textures/Ground/" + groundTex + "_Normal");
+                if (normal != null)
+                {
+                    normal.wrapMode = TextureWrapMode.Repeat;
+                    normal.anisoLevel = 4;
+                    mat.EnableKeyword("_NORMALMAP");
+                    mat.SetTexture("_BumpMap", normal);
+                    mat.SetFloat("_BumpScale", 0.9f);
+                }
+            }
+            else
+            {
+                mat.color = def.map == MapId.AlpineMountainPass ? new Color(0.92f, 0.93f, 0.97f)
+                    : def.map == MapId.DubaiDesertHighway ? new Color(0.76f, 0.66f, 0.45f)
+                    : def.map == MapId.MiamiCoastline ? new Color(0.85f, 0.78f, 0.55f)
+                    : new Color(0.11f, 0.13f, 0.11f);
+            }
             ground.GetComponent<Renderer>().sharedMaterial = mat;
         }
 

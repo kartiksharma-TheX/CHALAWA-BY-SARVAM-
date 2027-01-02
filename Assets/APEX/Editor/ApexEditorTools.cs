@@ -321,7 +321,9 @@ namespace Apex.Editor
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 string file = System.IO.Path.GetFileNameWithoutExtension(path);
-                if (file.IndexOf("Normal", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                bool looksNormal = file.IndexOf("Normal", StringComparison.OrdinalIgnoreCase) >= 0
+                                   || file.IndexOf("_nor_", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (!looksNormal) continue;
                 var importer = AssetImporter.GetAtPath(path) as TextureImporter;
                 if (importer == null) continue;
                 if (importer.textureType == TextureImporterType.NormalMap && !importer.sRGBTexture) continue;

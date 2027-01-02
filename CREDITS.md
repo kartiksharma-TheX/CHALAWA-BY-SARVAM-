@@ -59,6 +59,16 @@
   sheet cropped into individual markings; normal map green channel flipped DX → Unity
   (OpenGL) convention and stored linear (Normal-map importer in CI build); transparent, no depth write.
 
+**Ground PBR ("Textures/Ground/*") — Poly Haven (sand_01, snow_field_aerial, withered_grass,
+sparse_grass, terrain_red_01, stadium_limestone_gravel_floor)**
+- Authors: Poly Haven (photogrammetric PBR materials)
+- License: **CC0 1.0 Universal (public domain)** — no attribution required, listed here anyway
+- Source: github.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-5 (1K)
+- Used for: the 8 map ground planes — sand (Dubai), snow (Alpine), dry grass (Miami),
+  sparse grass (Italian Coast), red dirt (Industrial Night), limestone gravel (Hyperloop Grand);
+  Tokyo/London keep the dark urban flat ground. Normal maps stored linear, imported as Unity
+  Normal maps in the CI build. 64× repeat tiling.
+
 ## Original works
 
 - All vehicle models except the above (generated procedurally by `ApexMeshFactory`)

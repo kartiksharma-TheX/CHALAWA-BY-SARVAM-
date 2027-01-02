@@ -276,6 +276,7 @@ namespace Apex.UI
                 "by Zuujis, CC0 1.0 · github.com/zuujis-cc0/free-game-assets-cars · no attribution required.\n" +
                 "HDRI skyboxes — ambientCG DaySkyHDRI026A & EveningSkyHDRI017A (2K), CC0 1.0.\n" +
                 "Road decals — ambientCG AsphaltDamage001 & RoadLines019A, CC0 1.0.\n" +
+                "Terrain PBR — Poly Haven ground materials (sand, snow, grass, gravel), CC0 1.0.\n" +
                 "Modifications: GLB→OBJ conversion, URP/Lit remaps, runtime paint tinting.\n\n" +
                 "Fonts & UI\nSystem fonts · original interface\n\n" +
                 "Special Thanks\nThe racing community\n\n" +
